@@ -112,12 +112,8 @@ Buka browser ke `http://localhost:8000`.
 
 ---
 
-## Screenshot & Video Demo
-
-### Screenshot Antarmuka
-> *Placeholder: Tambahkan screenshot tampilan utama aplikasi, contoh percakapan KRS/KKN/SKKM/Skripsi, dan modal pengaturan.*
-
-![Screenshot Tampilan Utama](docs/screenshot-utama.png)
+Video & Demo or Test Case
+Include in folder docs/
 
 ### Video Demo
 > *Placeholder: Tambahkan tautan video demo penggunaan aplikasi (YouTube / Google Drive).*
