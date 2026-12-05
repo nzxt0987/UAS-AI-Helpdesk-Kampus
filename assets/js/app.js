@@ -1,0 +1,740 @@
+import { APP_CONFIG } from './config.js';
+
+/**
+ * Modul State & Penyimpanan Lokal (Stateless - hanya localStorage)
+ */
+const StorageService = {
+  getSessionId() {
+    let sessionId = localStorage.getItem(APP_CONFIG.storageKeys.sessionId);
+    if (!sessionId) {
+      sessionId = typeof crypto?.randomUUID === 'function'
+        ? crypto.randomUUID()
+        : `sess_${Date.now()}_${Math.random().toString(36).slice(2, 10)}`;
+      localStorage.setItem(APP_CONFIG.storageKeys.sessionId, sessionId);
+    }
+    return sessionId;
+  },
+
+  resetSessionId() {
+    localStorage.removeItem(APP_CONFIG.storageKeys.sessionId);
+    return this.getSessionId();
+  },
+
+  loadSettings() {
+    try {
+      const raw = localStorage.getItem(APP_CONFIG.storageKeys.settings);
+      if (!raw) return { ...APP_CONFIG.defaults };
+      return { ...APP_CONFIG.defaults, ...JSON.parse(raw) };
+    } catch {
+      return { ...APP_CONFIG.defaults };
+    }
+  },
+
+  saveSettings(settings) {
+    localStorage.setItem(APP_CONFIG.storageKeys.settings, JSON.stringify(settings));
+  },
+
+  loadHistory() {
+    try {
+      const raw = localStorage.getItem(APP_CONFIG.storageKeys.chatHistory);
+      const parsed = raw ? JSON.parse(raw) : [];
+      return Array.isArray(parsed) ? parsed : [];
+    } catch {
+      return [];
+    }
+  },
+
+  saveHistory(messages) {
+    localStorage.setItem(APP_CONFIG.storageKeys.chatHistory, JSON.stringify(messages));
+  },
+
+  clearHistory() {
+    localStorage.removeItem(APP_CONFIG.storageKeys.chatHistory);
+  },
+
+  loadTheme() {
+    const saved = localStorage.getItem(APP_CONFIG.storageKeys.theme);
+    return saved === 'dark' ? 'dark' : APP_CONFIG.defaults.theme;
+  },
+
+  saveTheme(theme) {
+    localStorage.setItem(APP_CONFIG.storageKeys.theme, theme);
+  },
+};
+
+/**
+ * Utilitas Normalisasi & Validasi Cakupan Akademik
+ */
+function normalizeText(value) {
+  return String(value ?? '')
+    .toLowerCase()
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .replace(/[^a-z0-9\s]/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+function isWithinAcademicScope(text) {
+  const normalized = normalizeText(text);
+  if (!normalized) return false;
+
+  const isGreeting = APP_CONFIG.greetingTerms.some((term) =>
+    ` ${normalized} `.includes(` ${normalizeText(term)} `)
+  );
+  if (isGreeting) return true;
+
+  return APP_CONFIG.academicScopeTerms.some((term) =>
+    ` ${normalized} `.includes(` ${normalizeText(term)} `)
+  );
+}
+
+/**
+ * Renderer Markdown Aman (Escaping HTML untuk mencegah XSS)
+ */
+function escapeHtml(str) {
+  return String(str)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
+function formatInlineMarkdown(escapedLine) {
+  return escapedLine
+    .replace(/`([^`]+)`/g, '<code>$1</code>')
+    .replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>')
+    .replace(/\*([^*]+)\*/g, '<em>$1</em>')
+    .replace(
+      /\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g,
+      '<a href="$2" target="_blank" rel="noopener noreferrer">$1</a>'
+    );
+}
+
+function renderMarkdown(markdownText) {
+  const raw = String(markdownText ?? '');
+  const codeBlocks = [];
+
+  // Ekstrak fenced code blocks sebelum memproses baris
+  const withPlaceholders = raw.replace(/```(\w*)\n?([\s\S]*?)```/g, (_, lang, code) => {
+    const idx = codeBlocks.length;
+    const safeLang = lang ? ` class="language-${escapeHtml(lang)}"` : '';
+    codeBlocks.push(`<pre><code${safeLang}>${escapeHtml(code.trim())}</code></pre>`);
+    return `\n@@CODEBLOCK_${idx}@@\n`;
+  });
+
+  const lines = withPlaceholders.split(/\r?\n/);
+  const htmlParts = [];
+  let listType = null; // 'ul' | 'ol' | null
+
+  const closeList = () => {
+    if (listType) {
+      htmlParts.push(`</${listType}>`);
+      listType = null;
+    }
+  };
+
+  for (const line of lines) {
+    const trimmed = line.trim();
+
+    if (!trimmed) {
+      closeList();
+      continue;
+    }
+
+    const codeMatch = trimmed.match(/^@@CODEBLOCK_(\d+)@@$/);
+    if (codeMatch) {
+      closeList();
+      htmlParts.push(codeBlocks[Number(codeMatch[1])]);
+      continue;
+    }
+
+    const headingMatch = trimmed.match(/^(#{1,3})\s+(.+)$/);
+    if (headingMatch) {
+      closeList();
+      const level = headingMatch[1].length + 1; // h2..h4 inside chat bubble
+      htmlParts.push(`<h${level}>${formatInlineMarkdown(escapeHtml(headingMatch[2]))}</h${level}>`);
+      continue;
+    }
+
+    const ulMatch = trimmed.match(/^[-*]\s+(.+)$/);
+    if (ulMatch) {
+      if (listType !== 'ul') {
+        closeList();
+        listType = 'ul';
+        htmlParts.push('<ul>');
+      }
+      htmlParts.push(`<li>${formatInlineMarkdown(escapeHtml(ulMatch[1]))}</li>`);
+      continue;
+    }
+
+    const olMatch = trimmed.match(/^\d+\.\s+(.+)$/);
+    if (olMatch) {
+      if (listType !== 'ol') {
+        closeList();
+        listType = 'ol';
+        htmlParts.push('<ol>');
+      }
+      htmlParts.push(`<li>${formatInlineMarkdown(escapeHtml(olMatch[1]))}</li>`);
+      continue;
+    }
+
+    const quoteMatch = trimmed.match(/^>\s+(.+)$/);
+    if (quoteMatch) {
+      closeList();
+      htmlParts.push(`<blockquote>${formatInlineMarkdown(escapeHtml(quoteMatch[1]))}</blockquote>`);
+      continue;
+    }
+
+    closeList();
+    htmlParts.push(`<p>${formatInlineMarkdown(escapeHtml(trimmed))}</p>`);
+  }
+
+  closeList();
+  return htmlParts.join('');
+}
+
+/**
+ * Modul Klien AI (n8n Webhook & OpenRouter Fallback)
+ */
+const AIClient = {
+  async fetchWithTimeout(url, options, timeoutMs) {
+    const controller = new AbortController();
+    const timerId = setTimeout(() => controller.abort(), timeoutMs);
+    try {
+      return await fetch(url, { ...options, signal: controller.signal });
+    } finally {
+      clearTimeout(timerId);
+    }
+  },
+
+  async sendToN8n(chatInput, sessionId, settings) {
+    const url = (settings.n8nWebhookUrl || '').trim();
+    if (!url) {
+      throw new Error('URL Webhook n8n belum dikonfigurasi di Pengaturan.');
+    }
+
+    let response;
+    try {
+      response = await this.fetchWithTimeout(
+        url,
+        {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ chatInput, sessionId }),
+        },
+        settings.requestTimeoutMs
+      );
+    } catch (err) {
+      if (err?.name === 'AbortError') {
+        throw new Error(
+          `Koneksi ke Webhook n8n timeout setelah ${Math.round(settings.requestTimeoutMs / 1000)} detik.`
+        );
+      }
+      throw new Error(
+        'Gagal menghubungi server n8n (kemungkinan server n8n sedang offline, URL Webhook salah, atau diblokir oleh kebijakan CORS browser).'
+      );
+    }
+
+    if (!response.ok) {
+      throw new Error(`Webhook n8n merespons status HTTP ${response.status}.`);
+    }
+
+    const rawText = await response.text();
+    if (!rawText) {
+      throw new Error('Webhook n8n mengembalikan body respons kosong.');
+    }
+
+    let data;
+    try {
+      data = JSON.parse(rawText);
+    } catch {
+      return { output: rawText, provider: 'n8n' };
+    }
+
+    const payload = Array.isArray(data) ? data[0] : data;
+    const output = String(payload?.output ?? payload?.text ?? payload?.message ?? '').trim();
+
+    if (!output) {
+      throw new Error(
+        'Workflow n8n mengembalikan { "output": "" } kosong. Periksa node AI Agent / model LLM pada workflow n8n Anda.'
+      );
+    }
+
+    return { output, provider: 'n8n' };
+  },
+
+  async sendToOpenRouter(chatInput, history, settings) {
+    const apiKey = (settings.openRouterApiKey || '').trim();
+    if (!apiKey) {
+      throw new Error(
+        'OpenRouter API Key belum diisi. Silakan masukkan API Key di menu Pengaturan untuk menggunakan mode standalone.'
+      );
+    }
+
+    if (!isWithinAcademicScope(chatInput)) {
+      return {
+        output:
+          'Maaf, pertanyaan tersebut berada di luar cakupan layanan **AI Helpdesk Kampus ITB Yadika**. Saat ini saya hanya membantu informasi akademik seputar **KRS, KKN, SKKM, dan Skripsi**.',
+        provider: 'scope-guard',
+      };
+    }
+
+    const recentMessages = history
+      .filter((msg) => !msg.isError)
+      .slice(-6)
+      .map((msg) => ({
+        role: msg.role === 'user' ? 'user' : 'assistant',
+        content: msg.content,
+      }));
+
+    const response = await this.fetchWithTimeout(
+      settings.openRouterEndpoint,
+      {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${apiKey}`,
+          'HTTP-Referer': window.location.origin,
+          'X-Title': APP_CONFIG.appName,
+        },
+        body: JSON.stringify({
+          model: settings.openRouterModel || APP_CONFIG.defaults.openRouterModel,
+          messages: [
+            { role: 'system', content: APP_CONFIG.openRouterSystemPrompt },
+            ...recentMessages,
+            { role: 'user', content: chatInput },
+          ],
+          temperature: 0.3,
+        }),
+      },
+      settings.requestTimeoutMs
+    );
+
+    if (!response.ok) {
+      const errBody = await response.text().catch(() => '');
+      throw new Error(`OpenRouter API gagal (HTTP ${response.status}): ${errBody.slice(0, 140)}`);
+    }
+
+    const data = await response.json();
+    const output = String(data?.choices?.[0]?.message?.content ?? '').trim();
+
+    if (!output) {
+      throw new Error('OpenRouter mengembalikan respons kosong.');
+    }
+
+    return { output, provider: 'openrouter' };
+  },
+
+  async testConnection(settings) {
+    if (settings.mode === 'openrouter') {
+      return Boolean((settings.openRouterApiKey || '').trim());
+    }
+
+    const url = (settings.n8nWebhookUrl || '').trim();
+    if (!url) return false;
+
+    try {
+      const res = await this.fetchWithTimeout(
+        url,
+        {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            chatInput: 'halo',
+            sessionId: StorageService.getSessionId(),
+          }),
+        },
+        8000
+      );
+      return res.ok;
+    } catch {
+      return false;
+    }
+  },
+};
+
+/**
+ * Kontroler Utama Antarmuka Chat
+ */
+class HelpdeskApp {
+  constructor() {
+    this.settings = StorageService.loadSettings();
+    this.history = StorageService.loadHistory();
+    this.sessionId = StorageService.getSessionId();
+    this.theme = StorageService.loadTheme();
+    this.isProcessing = false;
+
+    this.cacheDom();
+    this.applyTheme(this.theme);
+    this.bindEvents();
+    this.renderQuickTopics();
+    this.renderHistory();
+    this.syncSettingsForm();
+    this.checkConnectionStatus();
+  }
+
+  cacheDom() {
+    this.el = {
+      chatMessages: document.getElementById('chatMessages'),
+      emptyState: document.getElementById('emptyState'),
+      chatForm: document.getElementById('chatForm'),
+      chatInput: document.getElementById('chatInput'),
+      sendBtn: document.getElementById('sendBtn'),
+      quickTopicsList: document.getElementById('quickTopicsList'),
+      statusDot: document.getElementById('statusDot'),
+      statusText: document.getElementById('statusText'),
+      modeBadge: document.getElementById('modeBadge'),
+      themeToggleBtn: document.getElementById('themeToggleBtn'),
+      testConnBtn: document.getElementById('testConnBtn'),
+      clearBtn: document.getElementById('clearBtn'),
+      exportBtn: document.getElementById('exportBtn'),
+      settingsBtn: document.getElementById('settingsBtn'),
+      settingsDialog: document.getElementById('settingsDialog'),
+      settingsForm: document.getElementById('settingsForm'),
+      confirmClearDialog: document.getElementById('confirmClearDialog'),
+      modeSelect: document.getElementById('modeSelect'),
+      n8nUrlInput: document.getElementById('n8nUrlInput'),
+      openRouterKeyInput: document.getElementById('openRouterKeyInput'),
+      openRouterModelInput: document.getElementById('openRouterModelInput'),
+      toast: document.getElementById('toast'),
+    };
+  }
+
+  bindEvents() {
+    this.el.chatForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      this.handleSend(this.el.chatInput.value);
+    });
+
+    this.el.chatInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' && !e.shiftKey) {
+        e.preventDefault();
+        this.handleSend(this.el.chatInput.value);
+      }
+    });
+
+    this.el.chatInput.addEventListener('input', () => {
+      this.autoResizeInput();
+    });
+
+    this.el.themeToggleBtn.addEventListener('click', () => this.toggleTheme());
+    this.el.testConnBtn.addEventListener('click', () => this.checkConnectionStatus());
+    this.el.exportBtn.addEventListener('click', () => this.exportHistory());
+
+    this.el.clearBtn.addEventListener('click', () => {
+      if (this.history.length === 0) {
+        this.showToast('Riwayat chat masih kosong.');
+        return;
+      }
+      this.el.confirmClearDialog.showModal();
+    });
+
+    this.el.confirmClearDialog.addEventListener('close', () => {
+      if (this.el.confirmClearDialog.returnValue === 'confirm') {
+        this.history = [];
+        StorageService.clearHistory();
+        this.sessionId = StorageService.resetSessionId();
+        this.renderHistory();
+        this.showToast('Riwayat chat berhasil dibersihkan.');
+      }
+      this.el.confirmClearDialog.returnValue = '';
+    });
+
+    this.el.settingsBtn.addEventListener('click', () => {
+      this.syncSettingsForm();
+      this.el.settingsDialog.showModal();
+    });
+
+    this.el.settingsForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      this.saveSettingsFromForm();
+      this.el.settingsDialog.close();
+    });
+  }
+
+  applyTheme(theme) {
+    this.theme = theme === 'dark' ? 'dark' : 'light';
+    if (this.theme === 'dark') {
+      document.documentElement.dataset.theme = 'dark';
+      this.el.themeToggleBtn.textContent = 'Mode Terang';
+      this.el.themeToggleBtn.setAttribute('aria-pressed', 'true');
+    } else {
+      delete document.documentElement.dataset.theme;
+      this.el.themeToggleBtn.textContent = 'Mode Gelap';
+      this.el.themeToggleBtn.setAttribute('aria-pressed', 'false');
+    }
+  }
+
+  toggleTheme() {
+    const nextTheme = this.theme === 'dark' ? 'light' : 'dark';
+    this.applyTheme(nextTheme);
+    StorageService.saveTheme(nextTheme);
+  }
+
+  autoResizeInput() {
+    const input = this.el.chatInput;
+    input.style.height = 'auto';
+    input.style.height = `${Math.min(input.scrollHeight, 140)}px`;
+  }
+
+  renderQuickTopics() {
+    this.el.quickTopicsList.innerHTML = '';
+    for (const topic of APP_CONFIG.quickTopics) {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'topic-chip';
+      btn.title = topic.title;
+      btn.innerHTML = `<span class="topic-badge">${escapeHtml(topic.label)}</span><span>${escapeHtml(topic.title)}</span>`;
+      btn.addEventListener('click', () => {
+        if (this.isProcessing) return;
+        this.el.chatInput.value = topic.prompt;
+        this.autoResizeInput();
+        this.handleSend(topic.prompt);
+      });
+      this.el.quickTopicsList.appendChild(btn);
+    }
+  }
+
+  renderHistory() {
+    const container = this.el.chatMessages;
+    container.innerHTML = '';
+
+    if (this.history.length === 0) {
+      this.el.emptyState.hidden = false;
+      container.appendChild(this.el.emptyState);
+      return;
+    }
+
+    this.el.emptyState.hidden = true;
+    for (const msg of this.history) {
+      container.appendChild(this.createMessageElement(msg));
+    }
+    this.scrollToBottom();
+  }
+
+  createMessageElement(msg) {
+    const article = document.createElement('article');
+    article.className = `message message--${msg.role}${msg.isError ? ' message--error' : ''}`;
+
+    const meta = document.createElement('div');
+    meta.className = 'message__meta';
+    const sender = msg.role === 'user' ? 'Mahasiswa' : 'AI Helpdesk';
+    const providerTag = msg.provider ? ` · ${msg.provider}` : '';
+    const time = new Date(msg.timestamp).toLocaleTimeString('id-ID', {
+      hour: '2-digit',
+      minute: '2-digit',
+    });
+    meta.textContent = `${sender}${providerTag} · ${time}`;
+
+    const bubble = document.createElement('div');
+    bubble.className = 'message__bubble';
+    if (msg.role === 'user') {
+      bubble.textContent = msg.content;
+    } else {
+      bubble.innerHTML = renderMarkdown(msg.content);
+    }
+
+    article.appendChild(meta);
+    article.appendChild(bubble);
+    return article;
+  }
+
+  showTypingIndicator() {
+    this.el.emptyState.hidden = true;
+    const el = document.createElement('article');
+    el.id = 'typingIndicator';
+    el.className = 'message message--assistant';
+    el.innerHTML = `
+      <div class="message__meta">AI Helpdesk · memproses...</div>
+      <div class="message__bubble typing-dots" aria-label="AI sedang mengetik">
+        <span></span><span></span><span></span>
+      </div>
+    `;
+    this.el.chatMessages.appendChild(el);
+    this.scrollToBottom();
+  }
+
+  removeTypingIndicator() {
+    document.getElementById('typingIndicator')?.remove();
+  }
+
+  scrollToBottom() {
+    this.el.chatMessages.scrollTop = this.el.chatMessages.scrollHeight;
+  }
+
+  setStatus(state, label) {
+    this.el.statusDot.dataset.state = state;
+    this.el.statusText.textContent = label;
+    const modeLabels = {
+      n8n: 'Mode: n8n Webhook',
+      openrouter: 'Mode: OpenRouter',
+      auto: 'Mode: Auto Fallback',
+    };
+    this.el.modeBadge.textContent = modeLabels[this.settings.mode] || 'Mode: n8n Webhook';
+  }
+
+  async checkConnectionStatus() {
+    this.setStatus('checking', 'Memeriksa koneksi...');
+    if (this.settings.mode === 'openrouter') {
+      const hasKey = Boolean((this.settings.openRouterApiKey || '').trim());
+      this.setStatus(
+        hasKey ? 'online' : 'offline',
+        hasKey ? 'OpenRouter Siap' : 'API Key OpenRouter Kosong'
+      );
+      return;
+    }
+
+    const ok = await AIClient.testConnection(this.settings);
+    if (ok) {
+      this.setStatus('online', 'Terhubung ke n8n');
+    } else if (
+      this.settings.mode === 'auto' &&
+      Boolean((this.settings.openRouterApiKey || '').trim())
+    ) {
+      this.setStatus('fallback', 'n8n Offline (Fallback Siap)');
+    } else {
+      this.setStatus('offline', 'n8n Tidak Terjangkau');
+    }
+  }
+
+  async handleSend(rawText) {
+    const text = String(rawText ?? '').trim();
+    if (!text || this.isProcessing) return;
+
+    this.isProcessing = true;
+    this.el.sendBtn.disabled = true;
+    this.el.chatInput.value = '';
+    this.autoResizeInput();
+
+    const userMsg = {
+      role: 'user',
+      content: text,
+      timestamp: Date.now(),
+    };
+    this.appendMessage(userMsg);
+    this.showTypingIndicator();
+
+    try {
+      const result = await this.processAI(text);
+      this.removeTypingIndicator();
+      this.appendMessage({
+        role: 'assistant',
+        content: result.output,
+        provider: result.provider,
+        timestamp: Date.now(),
+      });
+      this.setStatus(
+        result.provider === 'openrouter' && this.settings.mode === 'auto' ? 'fallback' : 'online',
+        result.provider === 'n8n' ? 'Terhubung ke n8n' : 'Aktif (OpenRouter)'
+      );
+    } catch (err) {
+      this.removeTypingIndicator();
+      this.appendMessage({
+        role: 'assistant',
+        content: `**Terjadi kendala saat memproses pertanyaan:**\n\n> ${err.message}\n\nSilakan periksa koneksi server n8n atau atur **Mode OpenRouter** pada menu **Pengaturan**.`,
+        isError: true,
+        timestamp: Date.now(),
+      });
+      this.setStatus('offline', 'Koneksi Bermasalah');
+    } finally {
+      this.isProcessing = false;
+      this.el.sendBtn.disabled = false;
+      this.el.chatInput.focus();
+    }
+  }
+
+  async processAI(text) {
+    const mode = this.settings.mode;
+
+    if (mode === 'openrouter') {
+      return AIClient.sendToOpenRouter(text, this.history, this.settings);
+    }
+
+    if (mode === 'auto') {
+      try {
+        return await AIClient.sendToN8n(text, this.sessionId, this.settings);
+      } catch (n8nError) {
+        if ((this.settings.openRouterApiKey || '').trim()) {
+          return AIClient.sendToOpenRouter(text, this.history, this.settings);
+        }
+        throw n8nError;
+      }
+    }
+
+    // Default: 'n8n'
+    return AIClient.sendToN8n(text, this.sessionId, this.settings);
+  }
+
+  appendMessage(msg) {
+    this.history.push(msg);
+    StorageService.saveHistory(this.history);
+    this.el.emptyState.hidden = true;
+    this.el.chatMessages.appendChild(this.createMessageElement(msg));
+    this.scrollToBottom();
+  }
+
+  syncSettingsForm() {
+    this.el.modeSelect.value = this.settings.mode;
+    this.el.n8nUrlInput.value = this.settings.n8nWebhookUrl;
+    this.el.openRouterKeyInput.value = this.settings.openRouterApiKey;
+    this.el.openRouterModelInput.value = this.settings.openRouterModel;
+  }
+
+  saveSettingsFromForm() {
+    this.settings = {
+      ...this.settings,
+      mode: this.el.modeSelect.value,
+      n8nWebhookUrl: this.el.n8nUrlInput.value.trim() || APP_CONFIG.defaults.n8nWebhookUrl,
+      openRouterApiKey: this.el.openRouterKeyInput.value.trim(),
+      openRouterModel: this.el.openRouterModelInput.value.trim() || APP_CONFIG.defaults.openRouterModel,
+    };
+    StorageService.saveSettings(this.settings);
+    this.checkConnectionStatus();
+    this.showToast('Pengaturan berhasil disimpan di browser.');
+  }
+
+  exportHistory() {
+    if (this.history.length === 0) {
+      this.showToast('Belum ada riwayat chat untuk diekspor.');
+      return;
+    }
+
+    const lines = [
+      `# Riwayat Chat - ${APP_CONFIG.appName}`,
+      `Session ID: ${this.sessionId}`,
+      `Diekspor pada: ${new Date().toLocaleString('id-ID')}`,
+      '',
+      ...this.history.map((msg) => {
+        const who = msg.role === 'user' ? 'Mahasiswa' : 'AI Helpdesk';
+        const time = new Date(msg.timestamp).toLocaleString('id-ID');
+        return `### ${who} (${time})\n${msg.content}\n`;
+      }),
+    ];
+
+    const blob = new Blob([lines.join('\n')], { type: 'text/markdown;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = `riwayat-helpdesk-itb-yadika-${new Date().toISOString().slice(0, 10)}.md`;
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    URL.revokeObjectURL(url);
+    this.showToast('Riwayat chat berhasil diekspor (.md).');
+  }
+
+  showToast(message) {
+    this.el.toast.textContent = message;
+    this.el.toast.hidden = false;
+    clearTimeout(this.toastTimer);
+    this.toastTimer = setTimeout(() => {
+      this.el.toast.hidden = true;
+    }, 3000);
+  }
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+  new HelpdeskApp();
+});

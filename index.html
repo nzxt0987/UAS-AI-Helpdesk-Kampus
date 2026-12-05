@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="AI Helpdesk Kampus ITB Yadika — Asisten virtual layanan akademik mahasiswa seputar KRS, KKN, SKKM, dan Skripsi." />
+  <title>AI Helpdesk Kampus ITB Yadika</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="assets/css/style.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Header Aplikasi -->
+    <header class="app-header">
+      <div class="brand">
+        <div class="brand__logo">
+          <img src="assets/img/profile.jpg" alt="Foto Profil AI Helpdesk ITB Yadika" />
+        </div>
+        <div class="brand__text">
+          <h1 class="brand__title">AI Helpdesk Kampus ITB Yadika</h1>
+          <p class="brand__subtitle">Asisten Virtual Layanan Akademik Mahasiswa</p>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <div class="connection-pill" aria-live="polite">
+          <span id="statusDot" class="status-dot" data-state="checking"></span>
+          <span id="statusText" class="status-text">Memeriksa...</span>
+          <span id="modeBadge" class="mode-badge">Mode: n8n Webhook</span>
+        </div>
+
+        <div class="toolbar-buttons">
+          <button type="button" id="themeToggleBtn" class="btn btn--ghost" title="Ubah tema Terang / Gelap">
+            Mode Gelap
+          </button>
+          <button type="button" id="testConnBtn" class="btn btn--ghost" title="Uji koneksi backend AI">
+            Uji Koneksi
+          </button>
+          <button type="button" id="exportBtn" class="btn btn--ghost" title="Ekspor riwayat chat ke Markdown">
+            Ekspor
+          </button>
+          <button type="button" id="clearBtn" class="btn btn--ghost btn--danger-text" title="Hapus seluruh riwayat chat">
+            Hapus Chat
+          </button>
+          <button type="button" id="settingsBtn" class="btn btn--primary" title="Pengaturan Endpoint AI">
+            Pengaturan
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Layout Utama: Sidebar Topik + Area Chat -->
+    <div class="app-body">
+      <aside class="sidebar" aria-label="Topik Layanan Akademik">
+        <section class="sidebar-card">
+          <h2 class="sidebar-card__title">Pilihan Topik Cepat</h2>
+          <p class="sidebar-card__desc">Klik topik di bawah untuk langsung bertanya seputar layanan akademik ITB Yadika:</p>
+          <div id="quickTopicsList" class="topics-list"></div>
+        </section>
+
+        <section class="sidebar-card sidebar-card--info">
+          <h2 class="sidebar-card__title">Cakupan &amp; Privasi</h2>
+          <ul class="info-list">
+            <li>Fokus layanan: <strong>KRS, KKN, SKKM, dan Skripsi</strong>.</li>
+            <li>Arsitektur <strong>stateless</strong>: tanpa database eksternal.</li>
+            <li>Riwayat &amp; pengaturan disimpan lokal di <code>localStorage</code> browser Anda.</li>
+          </ul>
+        </section>
+      </aside>
+
+      <main class="chat-panel">
+        <div id="chatMessages" class="chat-messages" role="log" aria-live="polite" aria-label="Percakapan AI Helpdesk">
+          <div id="emptyState" class="empty-state">
+            <div class="empty-state__icon">
+              <img src="assets/img/profile.jpg" alt="Foto Profil AI Helpdesk ITB Yadika" />
+            </div>
+            <h2 class="empty-state__title">Selamat Datang di AI Helpdesk ITB Yadika</h2>
+            <p class="empty-state__desc">
+              Tanyakan informasi seputar <strong>KRS</strong>, <strong>KKN</strong>, <strong>SKKM</strong>, atau <strong>Skripsi</strong>.
+              Pilih topik cepat di samping atau ketik pertanyaan Anda di bawah.
+            </p>
+          </div>
+        </div>
+
+        <form id="chatForm" class="chat-composer" autocomplete="off">
+          <label for="chatInput" class="sr-only">Tulis pertanyaan akademik Anda</label>
+          <textarea
+            id="chatInput"
+            class="chat-input"
+            rows="1"
+            placeholder="Tulis pertanyaan akademik... (misal: syarat pengisian KRS?)"
+            required
+          ></textarea>
+          <button type="submit" id="sendBtn" class="btn btn--send">
+            <span>Kirim</span>
+          </button>
+        </form>
+      </main>
+    </div>
+  </div>
+
+  <!-- Modal Pengaturan Endpoint AI -->
+  <dialog id="settingsDialog" class="modal" closedby="any" aria-labelledby="settingsTitle">
+    <div class="modal__header">
+      <h1 id="settingsTitle" class="modal__title">Pengaturan Koneksi AI</h1>
+      <button type="button" class="btn btn--ghost modal__close" command="close" commandfor="settingsDialog" onclick="this.closest('dialog').close()" aria-label="Tutup pengaturan">
+        &times;
+      </button>
+    </div>
+
+    <form id="settingsForm" class="modal__form">
+      <div class="form-field">
+        <label for="modeSelect">Mode Backend AI</label>
+        <select id="modeSelect" name="mode">
+          <option value="n8n">n8n Webhook (Utama)</option>
+          <option value="openrouter">OpenRouter API (Standalone)</option>
+          <option value="auto">Auto (n8n + Fallback ke OpenRouter)</option>
+        </select>
+      </div>
+
+      <div class="form-field">
+        <label for="n8nUrlInput">URL Webhook n8n</label>
+        <input
+          id="n8nUrlInput"
+          type="url"
+          placeholder="http://localhost:5678/webhook/.../chat"
+          autofocus
+        />
+        <small class="form-hint">Payload standar: <code>{ "chatInput": "...", "sessionId": "..." }</code></small>
+      </div>
+
+      <hr class="form-divider" />
+
+      <div class="form-field">
+        <label for="openRouterKeyInput">OpenRouter API Key (Opsional / Mode Standalone)</label>
+        <input
+          id="openRouterKeyInput"
+          type="password"
+          placeholder="sk-or-v1-..."
+          autocomplete="off"
+        />
+        <small class="form-hint">Disimpan hanya di <code>localStorage</code> browser Anda, tidak pernah dikirim ke repo.</small>
+      </div>
+
+      <div class="form-field">
+        <label for="openRouterModelInput">Model OpenRouter</label>
+        <input
+          id="openRouterModelInput"
+          type="text"
+          placeholder="deepseek/deepseek-chat"
+        />
+      </div>
+
+      <div class="modal__actions">
+        <button type="button" class="btn btn--ghost" onclick="this.closest('dialog').close()">Batal</button>
+        <button type="submit" class="btn btn--primary">Simpan Pengaturan</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Modal Konfirmasi Hapus Riwayat -->
+  <dialog id="confirmClearDialog" class="modal modal--sm" aria-labelledby="confirmClearTitle">
+    <h1 id="confirmClearTitle" class="modal__title">Hapus Riwayat Chat?</h1>
+    <p class="modal__desc">Seluruh riwayat percakapan di browser ini akan dihapus permanen dan sesi baru akan dibuat.</p>
+    <form method="dialog" class="modal__actions">
+      <button value="cancel" class="btn btn--ghost" autofocus>Batal</button>
+      <button value="confirm" class="btn btn--danger">Ya, Hapus</button>
+    </form>
+  </dialog>
+
+  <!-- Notifikasi Toast -->
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+
+  <script type="module" src="assets/js/app.js"></script>
+</body>
+</html>
