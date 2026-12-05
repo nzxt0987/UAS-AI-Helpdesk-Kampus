@@ -73,10 +73,20 @@ UAS-AI-Helpdesk-Kampus/
 ├── README.md                                   # Dokumentasi proyek
 ├── assets/
 │   ├── css/
-│   │   └── style.css                           # Styling modern, responsif, & dialog native
+│   │   └── style.css                           # Styling Neo-Brutalism Cyan (Light & Dark Mode)
+│   ├── img/
+│   │   └── profile.jpg                         # Avatar/ikon profil header
 │   └── js/
 │       ├── config.js                           # Konfigurasi endpoint, topik cepat, & scope
 │       └── app.js                              # Logic chat, API client, Markdown, & localStorage
+├── docs/
+│   ├── light-theme.png                         # Screenshot antarmuka Mode Terang
+│   ├── dark-theme.png                          # Screenshot antarmuka Mode Gelap
+│   ├── syarat-krs.png                          # Screenshot contoh tanya jawab KRS
+│   ├── syarat-kkn.png                          # Screenshot contoh tanya jawab KKN
+│   ├── syarat-skkm.png                         # Screenshot contoh tanya jawab SKKM
+│   ├── syarat-skripsi&validasigame.png         # Screenshot contoh tanya jawab Skripsi & Scope Guard
+│   └── TC-AI-HELPDESK-KAMPUS.mp4               # Video demo penggunaan aplikasi
 └── workflow/
     ├── Dwi Lukman Saputro.json                 # File export workflow n8n asli
     └── Dwi Lukman Saputro (Fixed).json         # File export workflow n8n yang sudah diperbaiki
@@ -112,5 +122,24 @@ Buka browser ke `http://localhost:8000`.
 
 ---
 
-Video & Demo or Test Case
-Include in folder docs/
+## Screenshot & Video Demo
+
+### Screenshot Antarmuka
+
+#### 1. Tampilan Mode Terang & Mode Gelap
+| Mode Terang (Light Theme) | Mode Gelap (Dark Theme) |
+| --- | --- |
+| ![Mode Terang](docs/light-theme.png) | ![Mode Gelap](docs/dark-theme.png) |
+
+#### 2. Contoh Percakapan Layanan Akademik & Validasi Cakupan (Scope Guard)
+- **Tanya Jawab Syarat KRS:**
+  ![Syarat KRS](docs/syarat-krs.png)
+- **Tanya Jawab Syarat KKN:**
+  ![Syarat KKN](docs/syarat-kkn.png)
+- **Tanya Jawab Syarat SKKM:**
+  ![Syarat SKKM](docs/syarat-skkm.png)
+- **Tanya Jawab Syarat Skripsi & Penolakan Pertanyaan di Luar Cakupan:**
+  ![Syarat Skripsi dan Scope Guard](docs/syarat-skripsi&validasigame.png)
+
+### Video Demo
+- [Video Demo Penggunaan Aplikasi (`docs/TC-AI-HELPDESK-KAMPUS.mp4`)](docs/TC-AI-HELPDESK-KAMPUS.mp4)
