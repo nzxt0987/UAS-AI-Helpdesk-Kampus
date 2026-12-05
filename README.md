@@ -114,8 +114,3 @@ Buka browser ke `http://localhost:8000`.
 
 Video & Demo or Test Case
 Include in folder docs/
-
-### Video Demo
-> *Placeholder: Tambahkan tautan video demo penggunaan aplikasi (YouTube / Google Drive).*
-
-- Link Video Demo: `[Tambahkan Link Video Demo di Sini]`
