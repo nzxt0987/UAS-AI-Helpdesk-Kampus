@@ -117,8 +117,14 @@ Buka browser ke `http://localhost:8000`.
 
 ### 4. Konfigurasi Koneksi AI (n8n / OpenRouter)
 1. Klik tombol **Pengaturan** di pojok kanan atas aplikasi.
-2. Untuk **n8n**: masukkan URL Webhook Chat Trigger n8n Anda (default: `http://localhost:5678/webhook/8f5d2610-0501-462f-8664-fb0d2341a007/chat`) dan pastikan workflow aktif serta mengizinkan CORS dari origin lokal Anda.
+2. Untuk **n8n**: secara default aplikasi sudah terhubung ke endpoint Webhook Chat Trigger n8n (`https://n8n.yadikazone.my.id/webhook/8f5d2610-0501-462f-8664-fb0d2341a007/chat`) dengan mode `Auto`. Jika ingin menggunakan server n8n lokal, ganti URL-nya ke `http://localhost:5678/webhook/8f5d2610-0501-462f-8664-fb0d2341a007/chat` dan pastikan workflow aktif serta mengizinkan CORS dari origin Anda.
 3. Untuk **Mode Standalone (OpenRouter)**: pilih mode `OpenRouter API` atau `Auto`, lalu masukkan OpenRouter API Key Anda (disimpan aman hanya di `localStorage` browser).
+
+---
+
+## Demo Online (GitHub Pages)
+Aplikasi statis ini juga dapat diakses langsung secara online melalui GitHub Pages (tanpa database eksternal):
+- **Live App:** [https://nzxt0987.github.io/UAS-AI-Helpdesk-Kampus/](https://nzxt0987.github.io/UAS-AI-Helpdesk-Kampus/)
 
 ---
 
@@ -142,4 +148,5 @@ Buka browser ke `http://localhost:8000`.
   ![Syarat Skripsi dan Scope Guard](docs/syarat-skripsi&validasigame.png)
 
 ### Video Demo
-- [Video Demo Penggunaan Aplikasi (`docs/TC-AI-HELPDESK-KAMPUS.mp4`)](docs/TC-AI-HELPDESK-KAMPUS.mp4)
+- **Google Drive (Streaming/Publik):** [Tonton Video Demo di Google Drive](https://drive.google.com/drive/folders/1I5NRnZalpHuqExid5xhkIdSkCy-0GO7P?usp=sharing)
+- **File Lokal Repository:** [`docs/TC-AI-HELPDESK-KAMPUS.mp4`](docs/TC-AI-HELPDESK-KAMPUS.mp4)

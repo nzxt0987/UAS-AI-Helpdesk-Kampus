@@ -17,8 +17,8 @@ export const APP_CONFIG = {
   // Pengaturan default backend AI (dapat diubah melalui modal Pengaturan di UI)
   defaults: {
     theme: 'light', // 'light' | 'dark'
-    mode: 'n8n', // 'n8n' | 'openrouter' | 'auto'
-    n8nWebhookUrl: 'http://localhost:5678/webhook/8f5d2610-0501-462f-8664-fb0d2341a007/chat',
+    mode: 'auto', // 'n8n' | 'openrouter' | 'auto'
+    n8nWebhookUrl: 'https://n8n.yadikazone.my.id/webhook/8f5d2610-0501-462f-8664-fb0d2341a007/chat',
     openRouterEndpoint: 'https://openrouter.ai/api/v1/chat/completions',
     openRouterModel: 'deepseek/deepseek-chat',
     openRouterApiKey: '',
