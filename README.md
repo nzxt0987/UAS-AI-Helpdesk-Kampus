@@ -1,6 +1,6 @@
 # AI Helpdesk Kampus ITB Yadika
 
-Aplikasi web **AI Helpdesk Kampus ITB Yadika** adalah asisten virtual berbasis web yang dirancang untuk membantu mahasiswa mendapatkan informasi layanan akademik kampus secara cepat, akurat, dan interaktif—khususnya terkait **KRS (Kartu Rencana Studi)**, **KKN (Kuliah Kerja Nyata)**, **SKKM (Satuan Kredit Kegiatan Mahasiswa)**, dan **Skripsi / Tugas Akhir**.
+Aplikasi web **AI Helpdesk Kampus ITB Yadika** adalah asisten virtual berbasis web yang dirancang untuk membantu mahasiswa mendapatkan informasi layanan akademik kampus secara cepat, akurat, dan interaktif—khususnya terkait **KRS (Kartu Rencana Studi)**, **KKN (Kuliah Kerja Nyata)**, **SKKM (Satuan Kredit Kegiatan Mahasiswa)**, **Skripsi / Tugas Akhir**, **Pembayaran UKT**, **Cuti Kuliah**, dan **Wisuda / Yudisium**.
 
 Aplikasi ini dibangun dengan arsitektur **statis / stateless tanpa database eksternal** (tanpa MySQL, PostgreSQL, atau SQLite). Seluruh riwayat percakapan, `sessionId`, dan pengaturan endpoint disimpan secara lokal di `localStorage` browser, sehingga aman dan ringan dijalankan di server lokal maupun GitHub Pages.
 
@@ -12,7 +12,7 @@ Aplikasi ini dibangun dengan arsitektur **statis / stateless tanpa database ekst
 - **Integrasi AI Dual-Mode (n8n Webhook & OpenRouter Fallback):**
   - Mode utama mengirim payload standar `{ "chatInput": "...", "sessionId": "..." }` ke **Webhook n8n** dan membaca respons `{ "output": "..." }`.
   - Mode **OpenRouter API** tersedia sebagai opsi *standalone* maupun *auto-fallback* ketika server n8n sedang offline.
-- **Pilihan Topik Cepat Akademik:** Tombol pintas untuk topik **KRS**, **KKN**, **SKKM**, dan **Skripsi**.
+- **Pilihan Topik Cepat Akademik:** Tombol pintas untuk topik **KRS**, **KKN**, **SKKM**, **Skripsi**, **UKT**, **Cuti Kuliah**, dan **Wisuda**.
 - **Indikator Status Koneksi Real-Time:** Menampilkan status koneksi (`Terhubung ke n8n`, `Fallback Siap`, `n8n Tidak Terjangkau`) beserta tombol **Uji Koneksi**.
 - **Tampilan Jawaban Terformat (Markdown):** Mendukung *heading*, daftar poin/bernomor, *bold*, *italic*, *blockquote*, tautan, dan blok kode dengan *HTML escaping* untuk keamanan (anti-XSS).
 - **Manajemen Riwayat Lokal (`localStorage`):** Dilengkapi tombol **Ekspor** (unduh ke file `.md`) dan **Hapus Chat** dengan dialog konfirmasi.

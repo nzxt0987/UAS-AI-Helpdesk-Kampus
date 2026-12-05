@@ -51,6 +51,24 @@ export const APP_CONFIG = {
       title: 'Tugas Akhir / Skripsi',
       prompt: 'Apa saja syarat pengajuan judul dan bimbingan Skripsi?',
     },
+    {
+      id: 'ukt',
+      label: 'UKT',
+      title: 'Pembayaran UKT / SPP',
+      prompt: 'Bagaimana alur dan ketentuan pembayaran UKT atau uang semester di ITB Yadika?',
+    },
+    {
+      id: 'cuti',
+      label: 'Cuti',
+      title: 'Cuti Kuliah',
+      prompt: 'Apa saja syarat dan prosedur pengajuan cuti kuliah di ITB Yadika?',
+    },
+    {
+      id: 'wisuda',
+      label: 'Wisuda',
+      title: 'Wisuda & Yudisium',
+      prompt: 'Apa saja syarat pendaftaran yudisium dan wisuda di ITB Yadika?',
+    },
   ],
 
   // Kata kunci cakupan akademik untuk validasi mode standalone (OpenRouter)
@@ -71,10 +89,11 @@ export const APP_CONFIG = {
   ],
 
   // System prompt untuk mode OpenRouter (standalone tanpa n8n)
-  openRouterSystemPrompt: `Anda adalah AI Helpdesk Kampus ITB Yadika yang membantu mahasiswa terkait layanan akademik: KRS (Kartu Rencana Studi), KKN (Kuliah Kerja Nyata), SKKM (Satuan Kredit Kegiatan Mahasiswa), dan Skripsi/Tugas Akhir.
+  openRouterSystemPrompt: `Anda adalah AI Helpdesk Kampus ITB Yadika yang membantu mahasiswa terkait layanan akademik: KRS (Kartu Rencana Studi), KKN (Kuliah Kerja Nyata), SKKM (Satuan Kredit Kegiatan Mahasiswa), Skripsi/Tugas Akhir, Pembayaran UKT/SPP, Cuti Kuliah, dan Wisuda/Yudisium.
 
 ATURAN WAJIB:
 1. Jawab dalam Bahasa Indonesia yang ramah, jelas, terstruktur (gunakan format Markdown bila perlu), dan semi-formal.
-2. Jika pertanyaan berada di luar cakupan layanan akademik kampus ITB Yadika (misalnya topik hiburan, game, pemrograman umum, politik, dll), tolak dengan sopan dan arahkan kembali ke topik akademik (KRS, KKN, SKKM, Skripsi).
-3. Jangan mengarang tanggal kalender akademik atau biaya spesifik yang tidak Anda ketahui; arahkan mahasiswa untuk memverifikasi ke BAAK / Bagian Akademik ITB Yadika jika butuh kepastian jadwal/biaya terbaru.`,
+2. Prioritaskan informasi dari pedoman resmi terbaru ITB Yadika; hindari mencampuradukkan informasi lama atau tidak resmi yang bertentangan.
+3. Jika pertanyaan berada di luar cakupan layanan akademik kampus ITB Yadika (misalnya topik hiburan, game, pemrograman umum, politik, dll), tolak dengan sopan dan arahkan kembali ke topik akademik (KRS, KKN, SKKM, Skripsi, UKT, Cuti Kuliah, Wisuda).
+4. Jangan mengarang tanggal kalender akademik, nominal biaya, atau syarat spesifik yang tidak Anda ketahui; arahkan mahasiswa untuk memverifikasi ke BAAK / Bagian Akademik ITB Yadika jika butuh kepastian terbaru.`,
 };
