@@ -53,28 +53,71 @@
 }
 
 [data-theme='dark'] {
-  /* World 1-2 Underground Theme */
-  --sky-blue: #0d1021;
-  --ground-brown: #005888;
-  --ground-highlight: #5cd0ff;
-  --bg-page: #0d1021;
-  --bg-surface: #181c36;
-  --bg-chat: #11152b;
-  --bg-user-bubble: #064e3b;
-  --bg-ai-bubble: #1e2445;
-  --bg-error-bubble: #450a0a;
+  /* World 1-2 Underground Theme (exact palette) */
+  --bg-dark: #000000;
+  --brick-blue: #183c5c;
+  --brick-highlight: #58b8f8;
+  --brick-shadow: #000000;
+  --pipe-light: #b8f818;
+  --coin-gold: #f8b800;
 
-  --text-primary: #f8fafc;
-  --text-secondary: #e2e8f0;
-  --text-muted: #94a3b8;
-  --text-on-accent: #ffffff;
+  --sky-blue: var(--bg-dark);
+  --ground-brown: var(--brick-blue);
+  --ground-highlight: var(--brick-highlight);
+  --bg-page: var(--bg-dark);
+  --bg-surface: #081420;
+  --bg-chat: #040a12;
+  --bg-user-bubble: #0c2a42;
+  --bg-ai-bubble: #081420;
+  --bg-error-bubble: #3b0a14;
+
+  --text-primary: #fcfcfc;
+  --text-secondary: #d0e8ff;
+  --text-muted: #8ec5fc;
+  --text-on-accent: #fcfcfc;
   --text-error: #fecaca;
 
-  --accent-soft: #2e2510;
-  --border-color: #000000;
-  --shadow-color: #000000;
+  --mario-red: #58b8f8;
+  --mario-red-dark: #183c5c;
+  --accent: var(--brick-highlight);
+  --accent-soft: #10283d;
+  --border-color: var(--brick-highlight);
+  --shadow-color: var(--brick-blue);
 
   color-scheme: dark;
+}
+
+[data-theme='dark'] .btn--primary,
+[data-theme='dark'] .mario-btn {
+  background: var(--brick-blue);
+  color: #fcfcfc;
+  border-color: var(--brick-highlight);
+  box-shadow: 4px 4px 0 #000000;
+}
+
+[data-theme='dark'] .btn--primary:hover,
+[data-theme='dark'] .mario-btn:hover {
+  background: var(--brick-highlight);
+  color: #000000;
+}
+
+[data-theme='dark'] .btn--send {
+  background: var(--pipe-green);
+  color: #fcfcfc;
+  border-color: var(--brick-highlight);
+}
+
+[data-theme='dark'] .topic-badge {
+  background: var(--brick-blue);
+  color: #fcfcfc;
+}
+
+[data-theme='dark'] .brand__title,
+[data-theme='dark'] .sidebar-card__title,
+[data-theme='dark'] .empty-state__title,
+[data-theme='dark'] .login-card__title,
+[data-theme='dark'] .modal__title {
+  color: var(--brick-highlight);
 }
 
 *,
@@ -700,20 +743,193 @@ body {
   box-shadow: inset 0 0 0 2px var(--question-yellow);
 }
 
-/* --- SCENERY & GROUND (SM.html) --- */
+/* --- SCENERY, ANIMATED MARIO & GROUND --- */
+.ceiling {
+  display: none;
+  height: 32px;
+  width: 85%;
+  margin: 0 auto 8px;
+}
+
+[data-theme='dark'] .ceiling {
+  display: block;
+}
+
+[data-theme='dark'] .blue-brick {
+  background-color: var(--brick-blue);
+  background-image:
+    linear-gradient(335deg, var(--brick-shadow) 23px, transparent 23px),
+    linear-gradient(155deg, var(--brick-shadow) 23px, transparent 23px),
+    linear-gradient(335deg, var(--brick-shadow) 23px, transparent 23px),
+    linear-gradient(155deg, var(--brick-shadow) 23px, transparent 23px);
+  background-size: 58px 58px;
+  background-position: 0px 2px, 4px 35px, 29px 31px, 34px 6px;
+  border-top: 4px solid var(--brick-highlight);
+  border-bottom: 4px solid var(--brick-shadow);
+  box-shadow: none;
+}
+
+.sky-clouds {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  overflow: hidden;
+}
+
+[data-theme='dark'] .sky-clouds {
+  display: none;
+}
+
+.cloud {
+  position: absolute;
+  width: 88px;
+  height: 28px;
+  background: rgba(255, 255, 255, 0.9);
+  border: 3px solid var(--black);
+  box-shadow: 4px 4px 0 rgba(0, 0, 0, 0.25);
+  animation: cloudDrift 34s linear infinite;
+}
+
+.cloud::before {
+  content: '';
+  position: absolute;
+  top: -14px;
+  left: 16px;
+  width: 44px;
+  height: 16px;
+  background: inherit;
+  border: 3px solid var(--black);
+  border-bottom: none;
+}
+
+.cloud--1 {
+  top: 74px;
+  left: -120px;
+}
+
+.cloud--2 {
+  top: 150px;
+  left: -180px;
+  animation-duration: 46s;
+  animation-delay: -18s;
+  transform: scale(0.85);
+}
+
+@keyframes cloudDrift {
+  from {
+    transform: translateX(-140px);
+  }
+  to {
+    transform: translateX(calc(100vw + 160px));
+  }
+}
+
 .mario-footer {
   margin-top: 12px;
   width: 100%;
+  position: relative;
+  z-index: 1;
 }
 
 .scenery {
   position: relative;
   width: 100%;
-  height: 92px;
+  height: 96px;
   display: flex;
   align-items: flex-end;
   justify-content: flex-end;
   padding-right: 8%;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+/* Koin Animasi (tampil terutama di World 1-2 & scenery) */
+.coin-row {
+  position: absolute;
+  bottom: 52px;
+  left: 18%;
+  display: flex;
+  gap: 18px;
+}
+
+.coin {
+  width: 18px;
+  height: 24px;
+  background-color: var(--question-yellow);
+  border: 3px solid #fcfcfc;
+  border-right-color: #a85000;
+  border-bottom-color: #a85000;
+  border-radius: 50%;
+  animation: blinkCoin 0.8s infinite alternate;
+}
+
+.coin:nth-child(2) {
+  animation-delay: 0.2s;
+}
+
+.coin:nth-child(3) {
+  animation-delay: 0.4s;
+}
+
+@keyframes blinkCoin {
+  0% {
+    filter: brightness(1);
+    transform: scaleX(1);
+  }
+  50% {
+    filter: brightness(0.7);
+    transform: scaleX(0.6);
+  }
+  100% {
+    filter: brightness(1.2);
+    transform: scaleX(1);
+  }
+}
+
+/* Mini Pixel Mario Berlari & Melompat (Pure CSS) */
+.mario-runner {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 36px;
+  height: 48px;
+  animation: marioRun 11s linear infinite;
+  will-change: transform;
+}
+
+.mario-sprite {
+  width: 36px;
+  height: 48px;
+  display: block;
+  animation: marioJump 1.8s ease-in-out infinite;
+}
+
+@keyframes marioRun {
+  0% {
+    transform: translateX(-48px);
+  }
+  100% {
+    transform: translateX(calc(100vw + 48px));
+  }
+}
+
+@keyframes marioJump {
+  0%, 35%, 65%, 100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-34px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cloud,
+  .coin,
+  .mario-runner,
+  .mario-sprite {
+    animation: none;
+  }
 }
 
 .pipe {
