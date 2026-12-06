@@ -12,12 +12,15 @@ export const APP_CONFIG = {
     settings: 'itb_yadika_helpdesk_settings_v1',
     sessionId: 'itb_yadika_helpdesk_session_v1',
     theme: 'itb_yadika_helpdesk_theme_v1',
+    authToken: 'itb_yadika_helpdesk_auth_token_v1',
   },
 
   // Pengaturan default backend AI (dapat diubah melalui modal Pengaturan di UI)
   defaults: {
     theme: 'light', // 'light' | 'dark'
-    mode: 'auto', // 'n8n' | 'openrouter' | 'auto'
+    mode: 'vercel', // 'vercel' | 'n8n' | 'openrouter' | 'auto'
+    vercelApiEndpoint: '/api/chat',
+    loginEndpoint: '/api/login',
     n8nWebhookUrl: 'https://n8n.yadikazone.my.id/webhook/8f5d2610-0501-462f-8664-fb0d2341a007/chat',
     openRouterEndpoint: 'https://openrouter.ai/api/v1/chat/completions',
     openRouterModel: 'deepseek/deepseek-chat',

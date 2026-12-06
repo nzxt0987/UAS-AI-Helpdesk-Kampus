@@ -60,6 +60,18 @@ const StorageService = {
   saveTheme(theme) {
     localStorage.setItem(APP_CONFIG.storageKeys.theme, theme);
   },
+
+  getAuthToken() {
+    return localStorage.getItem(APP_CONFIG.storageKeys.authToken) || '';
+  },
+
+  saveAuthToken(token) {
+    localStorage.setItem(APP_CONFIG.storageKeys.authToken, token);
+  },
+
+  clearAuthToken() {
+    localStorage.removeItem(APP_CONFIG.storageKeys.authToken);
+  },
 };
 
 /**
@@ -327,7 +339,114 @@ const AIClient = {
     return { output, provider: 'openrouter' };
   },
 
+  async sendToVercelApi(chatInput, history, settings) {
+    const endpoint = settings.vercelApiEndpoint || APP_CONFIG.defaults.vercelApiEndpoint;
+    const token = StorageService.getAuthToken();
+    const recentMessages = history
+      .filter((msg) => !msg.isError)
+      .slice(-6)
+      .map((msg) => ({
+        role: msg.role === 'user' ? 'user' : 'assistant',
+        content: msg.content,
+      }));
+
+    let response;
+    try {
+      response = await this.fetchWithTimeout(
+        endpoint,
+        {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            ...(token ? { Authorization: `Bearer ${token}` } : {}),
+          },
+          body: JSON.stringify({ chatInput, history: recentMessages }),
+        },
+        settings.requestTimeoutMs
+      );
+    } catch (err) {
+      if (err?.name === 'AbortError') {
+        throw new Error(`Koneksi ke Server API timeout setelah ${Math.round(settings.requestTimeoutMs / 1000)} detik.`);
+      }
+      throw new Error('Gagal menghubungi Server API (/api/chat). Pastikan aplikasi berjalan di Vercel atau server lokal yang mendukung /api.');
+    }
+
+    const data = await response.json().catch(() => ({}));
+    if (response.status === 401) {
+      const err = new Error(data.error || 'Sesi login berakhir. Silakan login kembali.');
+      err.code = 'UNAUTHORIZED';
+      throw err;
+    }
+
+    if (!response.ok) {
+      throw new Error(data.error || `Server API merespons status HTTP ${response.status}.`);
+    }
+
+    const output = String(data?.output ?? '').trim();
+    if (!output) {
+      throw new Error('Server API mengembalikan respons kosong.');
+    }
+
+    return { output, provider: data.provider || 'vercel-api' };
+  },
+
+  async checkAuth(settings) {
+    const endpoint = settings.loginEndpoint || APP_CONFIG.defaults.loginEndpoint;
+    const token = StorageService.getAuthToken();
+    try {
+      const res = await this.fetchWithTimeout(
+        endpoint,
+        {
+          method: 'GET',
+          headers: token ? { Authorization: `Bearer ${token}` } : {},
+        },
+        6000
+      );
+      if (!res.ok) return { available: false, configured: false, authenticated: false };
+      const data = await res.json();
+      return { available: true, ...data };
+    } catch {
+      return { available: false, configured: false, authenticated: false };
+    }
+  },
+
+  async login(username, password, settings) {
+    const endpoint = settings.loginEndpoint || APP_CONFIG.defaults.loginEndpoint;
+    const res = await this.fetchWithTimeout(
+      endpoint,
+      {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ username, password }),
+      },
+      10000
+    );
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) {
+      throw new Error(data.error || `Login gagal (HTTP ${res.status}).`);
+    }
+    return data;
+  },
+
   async testConnection(settings) {
+    if (settings.mode === 'vercel') {
+      const endpoint = settings.vercelApiEndpoint || APP_CONFIG.defaults.vercelApiEndpoint;
+      const token = StorageService.getAuthToken();
+      try {
+        const res = await this.fetchWithTimeout(
+          endpoint,
+          {
+            method: 'GET',
+            headers: token ? { Authorization: `Bearer ${token}` } : {},
+          },
+          6000
+        );
+        return res.ok;
+      } catch {
+        return false;
+      }
+    }
+
     if (settings.mode === 'openrouter') {
       return Boolean((settings.openRouterApiKey || '').trim());
     }
@@ -372,11 +491,19 @@ class HelpdeskApp {
     this.renderQuickTopics();
     this.renderHistory();
     this.syncSettingsForm();
-    this.checkConnectionStatus();
+    this.initAuthAndStatus();
   }
 
   cacheDom() {
     this.el = {
+      loginOverlay: document.getElementById('loginOverlay'),
+      loginForm: document.getElementById('loginForm'),
+      loginUsername: document.getElementById('loginUsername'),
+      loginPassword: document.getElementById('loginPassword'),
+      loginError: document.getElementById('loginError'),
+      loginSubmitBtn: document.getElementById('loginSubmitBtn'),
+      logoutBtn: document.getElementById('logoutBtn'),
+      hudWorld: document.getElementById('hudWorld'),
       chatMessages: document.getElementById('chatMessages'),
       emptyState: document.getElementById('emptyState'),
       chatForm: document.getElementById('chatForm'),
@@ -452,18 +579,35 @@ class HelpdeskApp {
       this.saveSettingsFromForm();
       this.el.settingsDialog.close();
     });
+
+    if (this.el.loginForm) {
+      this.el.loginForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        this.handleLogin();
+      });
+    }
+
+    if (this.el.logoutBtn) {
+      this.el.logoutBtn.addEventListener('click', () => {
+        StorageService.clearAuthToken();
+        this.showLoginPanel();
+        this.showToast('Berhasil keluar dari sesi.');
+      });
+    }
   }
 
   applyTheme(theme) {
     this.theme = theme === 'dark' ? 'dark' : 'light';
     if (this.theme === 'dark') {
       document.documentElement.dataset.theme = 'dark';
-      this.el.themeToggleBtn.textContent = 'Mode Terang';
+      this.el.themeToggleBtn.textContent = 'World 1-1';
       this.el.themeToggleBtn.setAttribute('aria-pressed', 'true');
+      if (this.el.hudWorld) this.el.hudWorld.innerHTML = 'WORLD<br>1-2';
     } else {
       delete document.documentElement.dataset.theme;
-      this.el.themeToggleBtn.textContent = 'Mode Gelap';
+      this.el.themeToggleBtn.textContent = 'World 1-2';
       this.el.themeToggleBtn.setAttribute('aria-pressed', 'false');
+      if (this.el.hudWorld) this.el.hudWorld.innerHTML = 'WORLD<br>1-1';
     }
   }
 
@@ -568,15 +712,84 @@ class HelpdeskApp {
     this.el.statusDot.dataset.state = state;
     this.el.statusText.textContent = label;
     const modeLabels = {
+      vercel: 'Mode: Server API (.env)',
       n8n: 'Mode: n8n Webhook',
       openrouter: 'Mode: OpenRouter',
       auto: 'Mode: Auto Fallback',
     };
-    this.el.modeBadge.textContent = modeLabels[this.settings.mode] || 'Mode: n8n Webhook';
+    this.el.modeBadge.textContent = modeLabels[this.settings.mode] || 'Mode: Server API (.env)';
+  }
+
+  showLoginPanel(message = '') {
+    if (!this.el.loginOverlay) return;
+    if (this.el.loginError) {
+      this.el.loginError.textContent = message;
+      this.el.loginError.hidden = !message;
+    }
+    this.el.loginOverlay.hidden = false;
+    this.el.loginUsername?.focus();
+  }
+
+  hideLoginPanel() {
+    if (!this.el.loginOverlay) return;
+    this.el.loginOverlay.hidden = true;
+    if (this.el.logoutBtn) this.el.logoutBtn.hidden = false;
+  }
+
+  async initAuthAndStatus() {
+    if (this.settings.mode === 'vercel') {
+      const authState = await AIClient.checkAuth(this.settings);
+      if (authState.available && authState.configured) {
+        if (authState.authenticated) {
+          this.hideLoginPanel();
+        } else {
+          this.showLoginPanel();
+        }
+      } else {
+        this.hideLoginPanel();
+        if (this.el.logoutBtn) this.el.logoutBtn.hidden = true;
+      }
+    } else {
+      this.hideLoginPanel();
+      if (this.el.logoutBtn) this.el.logoutBtn.hidden = true;
+    }
+    this.checkConnectionStatus();
+  }
+
+  async handleLogin() {
+    const username = (this.el.loginUsername?.value || '').trim();
+    const password = (this.el.loginPassword?.value || '').trim();
+    if (!username || !password) {
+      this.showLoginPanel('Username dan password wajib diisi.');
+      return;
+    }
+
+    this.el.loginSubmitBtn.disabled = true;
+    try {
+      const res = await AIClient.login(username, password, this.settings);
+      StorageService.saveAuthToken(res.token);
+      if (this.el.loginPassword) this.el.loginPassword.value = '';
+      this.hideLoginPanel();
+      this.checkConnectionStatus();
+      this.showToast(`Selamat datang, ${res.username}!`);
+    } catch (err) {
+      this.showLoginPanel(err.message);
+    } finally {
+      this.el.loginSubmitBtn.disabled = false;
+    }
   }
 
   async checkConnectionStatus() {
     this.setStatus('checking', 'Memeriksa koneksi...');
+    if (this.settings.mode === 'vercel') {
+      const ok = await AIClient.testConnection(this.settings);
+      this.setStatus(
+        ok ? 'online' : 'offline',
+        ok ? 'Server API Siap' : 'Server API / Login Belum Aktif'
+      );
+      return;
+    }
+
     if (this.settings.mode === 'openrouter') {
       const hasKey = Boolean((this.settings.openRouterApiKey || '').trim());
       this.setStatus(
@@ -627,13 +840,21 @@ class HelpdeskApp {
       });
       this.setStatus(
         result.provider === 'openrouter' && this.settings.mode === 'auto' ? 'fallback' : 'online',
-        result.provider === 'n8n' ? 'Terhubung ke n8n' : 'Aktif (OpenRouter)'
+        result.provider === 'n8n'
+          ? 'Terhubung ke n8n'
+          : result.provider === 'openrouter-env' || result.provider === 'knowledge-base' || result.provider === 'knowledge-base-fallback' || result.provider === 'scope-guard'
+            ? 'Aktif (Server API)'
+            : 'Aktif (OpenRouter)'
       );
     } catch (err) {
       this.removeTypingIndicator();
+      if (err?.code === 'UNAUTHORIZED') {
+        StorageService.clearAuthToken();
+        this.showLoginPanel(err.message);
+      }
       this.appendMessage({
         role: 'assistant',
-        content: `**Terjadi kendala saat memproses pertanyaan:**\n\n> ${err.message}\n\nSilakan periksa koneksi server n8n atau atur **Mode OpenRouter** pada menu **Pengaturan**.`,
+        content: `**Terjadi kendala saat memproses pertanyaan:**\n\n> ${err.message}\n\nSilakan periksa koneksi atau konfigurasi pada menu **Pengaturan**.`,
         isError: true,
         timestamp: Date.now(),
       });
@@ -647,6 +868,10 @@ class HelpdeskApp {
 
   async processAI(text) {
     const mode = this.settings.mode;
+
+    if (mode === 'vercel') {
+      return AIClient.sendToVercelApi(text, this.history, this.settings);
+    }
 
     if (mode === 'openrouter') {
       return AIClient.sendToOpenRouter(text, this.history, this.settings);

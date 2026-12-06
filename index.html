@@ -3,17 +3,25 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="description" content="AI Helpdesk Kampus ITB Yadika — Asisten virtual layanan akademik mahasiswa seputar KRS, KKN, SKKM, dan Skripsi." />
-  <title>AI Helpdesk Kampus ITB Yadika</title>
+  <meta name="description" content="AI Helpdesk Kampus ITB Yadika — Asisten virtual layanan akademik mahasiswa seputar KRS, KKN, SKKM, Skripsi, UKT, Cuti Kuliah, dan Wisuda." />
+  <title>AI Helpdesk Kampus ITB Yadika — World 1-1</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Press+Start+2P&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="assets/css/style.css" />
 </head>
 <body>
+  <!-- Top Arcade HUD (Super Mario Theme) -->
+  <div class="hud" aria-hidden="true">
+    <div class="hud-item">ITB YADIKA<br>HELPDESK</div>
+    <div class="hud-item">TOPICS<br>x07</div>
+    <div id="hudWorld" class="hud-item">WORLD<br>1-1</div>
+    <div class="hud-item">AI<br>READY</div>
+  </div>
+
   <div class="app-shell">
     <!-- Header Aplikasi -->
-    <header class="app-header">
+    <header class="app-header mario-card">
       <div class="brand">
         <div class="brand__logo">
           <img src="assets/img/profile.jpg" alt="Foto Profil AI Helpdesk ITB Yadika" />
@@ -28,12 +36,12 @@
         <div class="connection-pill" aria-live="polite">
           <span id="statusDot" class="status-dot" data-state="checking"></span>
           <span id="statusText" class="status-text">Memeriksa...</span>
-          <span id="modeBadge" class="mode-badge">Mode: n8n Webhook</span>
+          <span id="modeBadge" class="mode-badge">Mode: Server API (.env)</span>
         </div>
 
         <div class="toolbar-buttons">
-          <button type="button" id="themeToggleBtn" class="btn btn--ghost" title="Ubah tema Terang / Gelap">
-            Mode Gelap
+          <button type="button" id="themeToggleBtn" class="btn btn--ghost" title="Ubah tema World 1-1 / World 1-2">
+            World 1-2
           </button>
           <button type="button" id="testConnBtn" class="btn btn--ghost" title="Uji koneksi backend AI">
             Uji Koneksi
@@ -47,6 +55,9 @@
           <button type="button" id="settingsBtn" class="btn btn--primary" title="Pengaturan Endpoint AI">
             Pengaturan
           </button>
+          <button type="button" id="logoutBtn" class="btn btn--ghost btn--danger-text" title="Keluar dari sesi login" hidden>
+            Keluar
+          </button>
         </div>
       </div>
     </header>
@@ -54,32 +65,38 @@
     <!-- Layout Utama: Sidebar Topik + Area Chat -->
     <div class="app-body">
       <aside class="sidebar" aria-label="Topik Layanan Akademik">
-        <section class="sidebar-card">
+        <section class="sidebar-card mario-card">
+          <div class="blocks-row" aria-hidden="true">
+            <div class="block block-brick"></div>
+            <div class="block block-question">?</div>
+            <div class="block block-brick"></div>
+            <div class="block block-question">?</div>
+            <div class="block block-brick"></div>
+          </div>
           <h2 class="sidebar-card__title">Pilihan Topik Cepat</h2>
-          <p class="sidebar-card__desc">Klik topik di bawah untuk langsung bertanya seputar layanan akademik ITB Yadika:</p>
+          <p class="sidebar-card__desc">Klik blok pertanyaan di bawah untuk langsung bertanya seputar layanan akademik ITB Yadika:</p>
           <div id="quickTopicsList" class="topics-list"></div>
         </section>
 
-        <section class="sidebar-card sidebar-card--info">
+        <section class="sidebar-card sidebar-card--info mario-card">
           <h2 class="sidebar-card__title">Cakupan &amp; Privasi</h2>
           <ul class="info-list">
             <li>Fokus layanan: <strong>KRS, KKN, SKKM, Skripsi, UKT, Cuti Kuliah, dan Wisuda</strong>.</li>
-            <li>Arsitektur <strong>stateless</strong>: tanpa database eksternal.</li>
-            <li>Riwayat &amp; pengaturan disimpan lokal di <code>localStorage</code> browser Anda.</li>
+            <li>API key tersimpan aman di <strong><code>.env</code> server</strong> (tanpa DB eksternal).</li>
+            <li>Riwayat &amp; sesi disimpan lokal di <code>localStorage</code> browser Anda.</li>
           </ul>
         </section>
       </aside>
 
-      <main class="chat-panel">
+      <main class="chat-panel mario-card">
         <div id="chatMessages" class="chat-messages" role="log" aria-live="polite" aria-label="Percakapan AI Helpdesk">
           <div id="emptyState" class="empty-state">
             <div class="empty-state__icon">
               <img src="assets/img/profile.jpg" alt="Foto Profil AI Helpdesk ITB Yadika" />
             </div>
-            <h2 class="empty-state__title">Selamat Datang di AI Helpdesk ITB Yadika</h2>
+            <h2 class="empty-state__title">WORLD 1-1 START!</h2>
             <p class="empty-state__desc">
-              Tanyakan informasi seputar <strong>KRS</strong>, <strong>KKN</strong>, <strong>SKKM</strong>, <strong>Skripsi</strong>, <strong>UKT</strong>, <strong>Cuti Kuliah</strong>, atau <strong>Wisuda</strong>.
-              Pilih topik cepat di samping atau ketik pertanyaan Anda di bawah.
+              Selamat datang di <strong>AI Helpdesk ITB Yadika</strong>! Tanyakan informasi seputar <strong>KRS</strong>, <strong>KKN</strong>, <strong>SKKM</strong>, <strong>Skripsi</strong>, <strong>UKT</strong>, <strong>Cuti Kuliah</strong>, atau <strong>Wisuda</strong>.
             </p>
           </div>
         </div>
@@ -93,11 +110,45 @@
             placeholder="Tulis pertanyaan akademik... (misal: syarat pengisian KRS?)"
             required
           ></textarea>
-          <button type="submit" id="sendBtn" class="btn btn--send">
+          <button type="submit" id="sendBtn" class="btn btn--send mario-btn">
             <span>Kirim</span>
           </button>
         </form>
       </main>
+    </div>
+  </div>
+
+  <!-- Bottom Pipe & Ground Scenery (Super Mario Theme) -->
+  <footer class="mario-footer" aria-hidden="true">
+    <div class="scenery">
+      <div class="pipe"></div>
+    </div>
+    <div class="ground"></div>
+  </footer>
+
+  <!-- Login Panel Overlay (melindungi kuota API AI di .env) -->
+  <div id="loginOverlay" class="login-overlay" role="dialog" aria-modal="true" aria-labelledby="loginTitle" hidden>
+    <div class="login-card mario-card">
+      <div class="blocks-row blocks-row--center" aria-hidden="true">
+        <div class="block block-brick"></div>
+        <div class="block block-question">?</div>
+        <div class="block block-brick"></div>
+      </div>
+      <h1 id="loginTitle" class="login-card__title">PLAYER LOGIN</h1>
+      <p class="login-card__desc">Masuk untuk mengakses AI Helpdesk Kampus ITB Yadika.</p>
+
+      <form id="loginForm" class="modal__form">
+        <div class="form-field">
+          <label for="loginUsername">Username</label>
+          <input id="loginUsername" type="text" placeholder="admin" autocomplete="username" required />
+        </div>
+        <div class="form-field">
+          <label for="loginPassword">Password</label>
+          <input id="loginPassword" type="password" placeholder="••••••••" autocomplete="current-password" required />
+        </div>
+        <p id="loginError" class="login-error" role="alert" hidden></p>
+        <button type="submit" id="loginSubmitBtn" class="mario-btn login-btn">PRESS START</button>
+      </form>
     </div>
   </div>
 
@@ -114,19 +165,19 @@
       <div class="form-field">
         <label for="modeSelect">Mode Backend AI</label>
         <select id="modeSelect" name="mode">
-          <option value="n8n">n8n Webhook (Utama)</option>
-          <option value="openrouter">OpenRouter API (Standalone)</option>
+          <option value="vercel">Server API + .env (Utama)</option>
+          <option value="openrouter">OpenRouter API (Browser Key)</option>
+          <option value="n8n">n8n Webhook</option>
           <option value="auto">Auto (n8n + Fallback ke OpenRouter)</option>
         </select>
       </div>
 
       <div class="form-field">
-        <label for="n8nUrlInput">URL Webhook n8n</label>
+        <label for="n8nUrlInput">URL Webhook n8n (Opsional)</label>
         <input
           id="n8nUrlInput"
           type="url"
           placeholder="https://n8n.yadikazone.my.id/webhook/.../chat"
-          autofocus
         />
         <small class="form-hint">Payload standar: <code>{ "chatInput": "...", "sessionId": "..." }</code></small>
       </div>
@@ -134,14 +185,14 @@
       <hr class="form-divider" />
 
       <div class="form-field">
-        <label for="openRouterKeyInput">OpenRouter API Key (Opsional / Mode Standalone)</label>
+        <label for="openRouterKeyInput">OpenRouter API Key (Hanya untuk Mode Browser Key)</label>
         <input
           id="openRouterKeyInput"
           type="password"
           placeholder="sk-or-v1-..."
           autocomplete="off"
         />
-        <small class="form-hint">Disimpan hanya di <code>localStorage</code> browser Anda, tidak pernah dikirim ke repo.</small>
+        <small class="form-hint">Disimpan di <code>localStorage</code> browser Anda jika tidak memakai Server API <code>.env</code>.</small>
       </div>
 
       <div class="form-field">

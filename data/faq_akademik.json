@@ -1,0 +1,58 @@
+[
+  {
+    "kategori": "Sapaan",
+    "kata_kunci": "halo|hai|hello|hi|pagi|siang|sore|malam|assalamualaikum|terima kasih|makasih",
+    "pertanyaan_contoh": "Halo, ada layanan apa saja?",
+    "jawaban_sumber": "Halo! Saya **AI Helpdesk Kampus ITB Yadika**. Ada yang bisa saya bantu terkait layanan akademik kampus (**KRS, KKN, SKKM, Skripsi, UKT, Cuti Kuliah, dan Wisuda**)?",
+    "sumber": "AI Helpdesk ITB Yadika"
+  },
+  {
+    "kategori": "KRS",
+    "kata_kunci": "krs|kartu rencana studi|pengisian krs|isi krs|sks|siakad|ambil mata kuliah|perwalian",
+    "pertanyaan_contoh": "Apa saja syarat dan alur pengisian KRS di ITB Yadika?",
+    "jawaban_sumber": "Syarat dan alur pengisian KRS di ITB Yadika:\n1. Pastikan pembayaran uang semester atau UKT sudah dilunasi terlebih dahulu.\n2. Login ke SIAKAD menggunakan akun mahasiswa.\n3. Pilih mata kuliah sesuai ketentuan semester yang sedang ditempuh, lalu periksa kembali pilihan dan total SKS sebelum mengunci KRS.\n\nCatatan: Total beban KRS umumnya sekitar 20–21 SKS, bergantung pada semester dan IPK/ketentuan yang berlaku. Jika ada kendala teknis atau pilihan mata kuliah tidak sesuai, hubungi Biro Administrasi Akademik (BAAK) atau Dosen Pembimbing Akademik (DPA).",
+    "sumber": "Pedoman Akademik & BAAK ITB Yadika"
+  },
+  {
+    "kategori": "KKN",
+    "kata_kunci": "kkn|kuliah kerja nyata|syarat kkn|daftar kkn|pembekalan kkn|lppm",
+    "pertanyaan_contoh": "Bagaimana persyaratan dan prosedur pendaftaran KKN?",
+    "jawaban_sumber": "Berdasarkan informasi layanan KKN ITB Yadika, terdapat dua versi persyaratan yang tercatat sehingga disarankan mengonfirmasi ke pihak kampus sebelum mendaftar:\n\n1. Dari website LPPM ITB Yadika (https://lppm.itbyadika.ac.id/magang-kkn.html):\n- Mahasiswa aktif minimal semester 4\n- IPK minimal 2,75\n- Telah menyelesaikan minimal 60 SKS\n- Mengikuti pembekalan KKN\n\n2. Dari hasil wawancara:\n- Pemenuhan 90 SKS\n- Tidak memiliki mata kuliah dengan nilai D atau E berdasarkan KHS\n- Pelunasan administrasi KKN\n- Penyerahan ukuran jaket sesuai ketentuan panitia\n\nKarena ada perbedaan antara website dan hasil wawancara, mengaculah pada pedoman KKN terbaru atau hubungi koordinator KKN / LPPM di fakultasmu.",
+    "sumber": "Website LPPM ITB Yadika & Informasi Koordinator KKN"
+  },
+  {
+    "kategori": "SKKM",
+    "kata_kunci": "skkm|satuan kredit kegiatan mahasiswa|poin skkm|indeks kredit|klaim skkm|pkkmb|studi ekskursi",
+    "pertanyaan_contoh": "Berapa minimal poin SKKM yang wajib dikumpulkan mahasiswa dan bagaimana cara klaimnya?",
+    "jawaban_sumber": "Ketentuan Satuan Kredit Kegiatan Mahasiswa (SKKM):\n\nTarget Kredit Minimal:\n- Mahasiswa jenjang D3: minimal 40 indeks kredit selama masa studi.\n- Mahasiswa jenjang S1: minimal 50 indeks kredit selama masa studi.\n\nKegiatan Wajib:\n- Kegiatan seperti PKKMB dan Studi Ekskursi memiliki nilai masing-masing 12 indeks kredit.\n\n7 Bidang Kegiatan yang Diakui:\n1. Bidang keagamaan dan kebangsaan\n2. Bidang organisasi kemahasiswaan dan kepemimpinan\n3. Bidang penalaran dan kreativitas\n4. Bidang minat dan bakat\n5. Bidang penyelarasan dan pengembangan karier\n6. Bidang kesejahteraan dan kewirausahaan\n7. Bidang kepedulian sosial\n\nCatatan: Pastikan mengonfirmasi kembali ketentuan jumlah kredit ke pedoman SKKM terbaru melalui DPA atau unit kemahasiswaan sebelum pengajuan resmi.",
+    "sumber": "Materi Panduan SKKM & Kemahasiswaan ITB Yadika"
+  },
+  {
+    "kategori": "Skripsi",
+    "kata_kunci": "skripsi|tugas akhir|syarat skripsi|pengajuan judul|sidang|proposal|metode penelitian|bimbingan skripsi",
+    "pertanyaan_contoh": "Apa saja syarat pengajuan judul dan bimbingan Skripsi?",
+    "jawaban_sumber": "Syarat pengajuan skripsi berdasarkan Buku Pedoman Penyusunan dan Ujian Skripsi Program Studi Sistem dan Teknologi Informasi ITB Yadika:\n1. Telah lulus minimal 124 SKS.\n2. Telah menempuh mata kuliah Metode Penelitian.\n3. Nilai D tidak melebihi 10% dari keseluruhan mata kuliah.\n4. Tidak terdapat nilai E.\n\nJika semua persyaratan terpenuhi, mahasiswa dapat mengajukan judul dan skripsi ke program studi sesuai prosedur yang berlaku.\n\nCatatan tambahan: Terdapat informasi hasil wawancara mengenai IPK di atas 2,5 dan penyelesaian sekitar 7 semester / 120 SKS; namun informasi tersebut masih perlu dikonfirmasi karena berbeda dengan buku pedoman resmi. Silakan konfirmasi langsung ke program studi.",
+    "sumber": "Buku Pedoman Penyusunan dan Ujian Skripsi Prodi STI ITB Yadika"
+  },
+  {
+    "kategori": "UKT",
+    "kata_kunci": "ukt|spp|uang kuliah|uang semester|pembayaran|bayar kuliah|tagihan|cicilan|keuangan",
+    "pertanyaan_contoh": "Bagaimana alur dan ketentuan pembayaran UKT atau uang semester di ITB Yadika?",
+    "jawaban_sumber": "Ketentuan umum pembayaran UKT / uang semester di ITB Yadika:\n1. Cek rincian tagihan semester aktif melalui portal SIAKAD atau bagian Keuangan kampus.\n2. Lakukan pembayaran sesuai jadwal registrasi semester agar status mahasiswa tetap aktif dan akses pengisian KRS di SIAKAD terbuka.\n3. Simpan bukti pembayaran resmi untuk verifikasi apabila status pembayaran di SIAKAD belum otomatis ter-update.\n4. Jika mengalami kendala pembayaran, pengajuan keringanan, atau cicilan, segera hubungi Bagian Keuangan / BAAK ITB Yadika sebelum batas akhir masa registrasi.",
+    "sumber": "Panduan Administrasi Keuangan & BAAK ITB Yadika"
+  },
+  {
+    "kategori": "Cuti Kuliah",
+    "kata_kunci": "cuti|cuti kuliah|berhenti sementara|aktif kuliah|surat keterangan aktif|pengajuan cuti",
+    "pertanyaan_contoh": "Apa saja syarat dan prosedur pengajuan cuti kuliah di ITB Yadika?",
+    "jawaban_sumber": "Prosedur umum pengajuan Cuti Kuliah di ITB Yadika:\n1. Pastikan mahasiswa tidak memiliki tunggakan administrasi/keuangan semester berjalan atau sebelumnya.\n2. Ajukan permohonan cuti kuliah secara resmi sebelum masa pengisian KRS berakhir agar tidak dianggap mangkir.\n3. Konsultasikan rencana cuti dengan Dosen Pembimbing Akademik (DPA) dan Ketua Program Studi untuk mendapatkan persetujuan.\n4. Serahkan formulir/surat permohonan cuti beserta dokumen pendukung ke Biro Administrasi Akademik (BAAK) untuk penerbitan surat izin cuti resmi.",
+    "sumber": "Pedoman Akademik & BAAK ITB Yadika"
+  },
+  {
+    "kategori": "Wisuda",
+    "kata_kunci": "wisuda|yudisium|kelulusan|ijazah|transkrip|bebas pustaka|bebas tanggungan",
+    "pertanyaan_contoh": "Apa saja syarat pendaftaran yudisium dan wisuda di ITB Yadika?",
+    "jawaban_sumber": "Persyaratan umum pendaftaran Yudisium dan Wisuda di ITB Yadika:\n1. Telah lulus seluruh mata kuliah wajib/pilihan, memenuhi total SKS kelulusan, dan lulus Sidang Skripsi/Tugas Akhir beserta revisinya.\n2. Memenuhi target minimal poin SKKM sesuai jenjang (D3/S1).\n3. Menyelesaikan surat bebas tanggungan (perpustakaan, laboratorium, dan administrasi keuangan).\n4. Melengkapi berkas pendaftaran yudisium/wisuda (pas foto resmi, verifikasi data ijazah/transkrip di SIAKAD, dan formulir pendaftaran) sesuai jadwal panitia wisuda & BAAK.",
+    "sumber": "Pedoman Akademik & Panitia Wisuda ITB Yadika"
+  }
+]
