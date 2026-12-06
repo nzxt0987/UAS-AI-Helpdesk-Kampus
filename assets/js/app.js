@@ -901,8 +901,10 @@ class HelpdeskApp {
   }
 
   syncSettingsForm() {
-    this.el.modeSelect.value = this.settings.mode;
-    this.el.n8nUrlInput.value = this.settings.n8nWebhookUrl;
+    this.el.modeSelect.value = this.settings.mode === 'openrouter' ? 'openrouter' : 'vercel';
+    if (this.el.n8nUrlInput) {
+      this.el.n8nUrlInput.value = this.settings.n8nWebhookUrl || '';
+    }
     this.el.openRouterKeyInput.value = this.settings.openRouterApiKey;
     this.el.openRouterModelInput.value = this.settings.openRouterModel;
   }
@@ -911,7 +913,6 @@ class HelpdeskApp {
     this.settings = {
       ...this.settings,
       mode: this.el.modeSelect.value,
-      n8nWebhookUrl: this.el.n8nUrlInput.value.trim() || APP_CONFIG.defaults.n8nWebhookUrl,
       openRouterApiKey: this.el.openRouterKeyInput.value.trim(),
       openRouterModel: this.el.openRouterModelInput.value.trim() || APP_CONFIG.defaults.openRouterModel,
     };

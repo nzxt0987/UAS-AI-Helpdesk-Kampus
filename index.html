@@ -167,19 +167,8 @@
         <select id="modeSelect" name="mode">
           <option value="vercel">Server API + .env (Utama)</option>
           <option value="openrouter">OpenRouter API (Browser Key)</option>
-          <option value="n8n">n8n Webhook</option>
-          <option value="auto">Auto (n8n + Fallback ke OpenRouter)</option>
         </select>
-      </div>
-
-      <div class="form-field">
-        <label for="n8nUrlInput">URL Webhook n8n (Opsional)</label>
-        <input
-          id="n8nUrlInput"
-          type="url"
-          placeholder="https://n8n.yadikazone.my.id/webhook/.../chat"
-        />
-        <small class="form-hint">Payload standar: <code>{ "chatInput": "...", "sessionId": "..." }</code></small>
+        <small class="form-hint">Default memakai <strong>Server API (<code>/api/chat</code> + <code>.env</code>)</strong> tanpa n8n.</small>
       </div>
 
       <hr class="form-divider" />
