@@ -146,7 +146,12 @@
         </div>
         <div class="form-field">
           <label for="loginPassword">Password</label>
-          <input id="loginPassword" type="password" placeholder="••••••••" autocomplete="current-password" required />
+          <div class="password-field">
+            <input id="loginPassword" type="password" placeholder="••••••••" autocomplete="current-password" required />
+            <button type="button" id="togglePasswordBtn" class="btn btn--ghost password-toggle" aria-label="Tampilkan password" aria-pressed="false">
+              Lihat
+            </button>
+          </div>
         </div>
         <p id="loginError" class="login-error" role="alert" hidden></p>
         <button type="submit" id="loginSubmitBtn" class="mario-btn login-btn">PRESS START</button>

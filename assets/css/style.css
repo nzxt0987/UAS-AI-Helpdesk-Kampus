@@ -553,6 +553,24 @@ body {
   font-size: 11px;
   font-weight: 700;
   color: var(--text-muted);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.copy-btn {
+  font-family: var(--font-pixel);
+  font-size: 8px;
+  padding: 2px 6px;
+  background: var(--bg-surface);
+  color: var(--text-primary);
+  border: 2px solid var(--black);
+  cursor: pointer;
+}
+
+.copy-btn:hover {
+  background: var(--question-yellow);
+  color: var(--black);
 }
 
 .message__bubble {
@@ -789,6 +807,22 @@ body {
   width: 100%;
   padding: 13px 16px;
   font-size: 12px;
+}
+
+.password-field {
+  display: flex;
+  gap: 8px;
+  align-items: stretch;
+}
+
+.password-field input {
+  flex: 1;
+  min-width: 0;
+}
+
+.password-toggle {
+  flex-shrink: 0;
+  padding: 8px 10px;
 }
 
 /* --- MODALS --- */

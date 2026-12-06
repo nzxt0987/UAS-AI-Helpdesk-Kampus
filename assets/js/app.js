@@ -500,6 +500,7 @@ class HelpdeskApp {
       loginForm: document.getElementById('loginForm'),
       loginUsername: document.getElementById('loginUsername'),
       loginPassword: document.getElementById('loginPassword'),
+      togglePasswordBtn: document.getElementById('togglePasswordBtn'),
       loginError: document.getElementById('loginError'),
       loginSubmitBtn: document.getElementById('loginSubmitBtn'),
       logoutBtn: document.getElementById('logoutBtn'),
@@ -584,6 +585,15 @@ class HelpdeskApp {
       this.el.loginForm.addEventListener('submit', (e) => {
         e.preventDefault();
         this.handleLogin();
+      });
+    }
+
+    if (this.el.togglePasswordBtn && this.el.loginPassword) {
+      this.el.togglePasswordBtn.addEventListener('click', () => {
+        const isHidden = this.el.loginPassword.type === 'password';
+        this.el.loginPassword.type = isHidden ? 'text' : 'password';
+        this.el.togglePasswordBtn.textContent = isHidden ? 'Sembunyi' : 'Lihat';
+        this.el.togglePasswordBtn.setAttribute('aria-pressed', String(isHidden));
       });
     }
 
@@ -674,7 +684,29 @@ class HelpdeskApp {
       hour: '2-digit',
       minute: '2-digit',
     });
-    meta.textContent = `${sender}${providerTag} · ${time}`;
+    const metaLabel = document.createElement('span');
+    metaLabel.textContent = `${sender}${providerTag} · ${time}`;
+    meta.appendChild(metaLabel);
+
+    if (msg.role !== 'user' && !msg.isError) {
+      const copyBtn = document.createElement('button');
+      copyBtn.type = 'button';
+      copyBtn.className = 'copy-btn';
+      copyBtn.textContent = 'Salin';
+      copyBtn.title = 'Salin jawaban ke clipboard';
+      copyBtn.addEventListener('click', async () => {
+        try {
+          await navigator.clipboard.writeText(msg.content);
+          copyBtn.textContent = 'Tersalin!';
+          setTimeout(() => {
+            copyBtn.textContent = 'Salin';
+          }, 1500);
+        } catch {
+          this.showToast('Gagal menyalin teks.');
+        }
+      });
+      meta.appendChild(copyBtn);
+    }
 
     const bubble = document.createElement('div');
     bubble.className = 'message__bubble';
