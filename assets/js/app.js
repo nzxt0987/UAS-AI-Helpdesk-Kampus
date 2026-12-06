@@ -488,6 +488,106 @@ const AIClient = {
 };
 
 /**
+ * Synthesizer Audio 8-Bit Ringan (Web Audio API - 0 KB)
+ */
+const RetroAudio = {
+  ctx: null,
+  bgmTimer: null,
+  bgmPlaying: false,
+  noteStep: 0,
+
+  ensureContext() {
+    if (!this.ctx) {
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      if (!AudioCtx) return null;
+      this.ctx = new AudioCtx();
+    }
+    if (this.ctx.state === 'suspended') {
+      this.ctx.resume().catch(() => {});
+    }
+    return this.ctx;
+  },
+
+  playTone(freq, startOffset, duration, type = 'square', volume = 0.06) {
+    const ctx = this.ensureContext();
+    if (!ctx) return;
+
+    const now = ctx.currentTime + startOffset;
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+
+    osc.type = type;
+    osc.frequency.setValueAtTime(freq, now);
+
+    gain.gain.setValueAtTime(0.001, now);
+    gain.gain.linearRampToValueAtTime(volume, now + 0.01);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+
+    osc.start(now);
+    osc.stop(now + duration + 0.02);
+  },
+
+  playCoin() {
+    this.playTone(987.77, 0, 0.07, 'square', 0.055);
+    this.playTone(1318.51, 0.07, 0.16, 'square', 0.055);
+  },
+
+  playJump() {
+    const ctx = this.ensureContext();
+    if (!ctx) return;
+    const now = ctx.currentTime;
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = 'square';
+    osc.frequency.setValueAtTime(240, now);
+    osc.frequency.exponentialRampToValueAtTime(620, now + 0.12);
+    gain.gain.setValueAtTime(0.04, now);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.13);
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.start(now);
+    osc.stop(now + 0.14);
+  },
+
+  startBgm() {
+    if (this.bgmPlaying) return;
+    this.ensureContext();
+    this.bgmPlaying = true;
+    this.noteStep = 0;
+
+    // Melodi 8-bit ceria (frekuensi Hz, 0 = jeda)
+    const melody = [
+      659, 659, 0, 659, 0, 523, 659, 0,
+      784, 0, 0, 0, 392, 0, 0, 0,
+      523, 0, 0, 392, 0, 0, 330, 0,
+      0, 440, 0, 494, 0, 466, 440, 0,
+      392, 659, 784, 880, 0, 698, 784, 0,
+      659, 0, 523, 587, 494, 0, 0, 0,
+    ];
+
+    this.bgmTimer = setInterval(() => {
+      if (!this.bgmPlaying) return;
+      const freq = melody[this.noteStep % melody.length];
+      if (freq > 0) {
+        this.playTone(freq, 0, 0.11, 'square', 0.025);
+      }
+      this.noteStep += 1;
+    }, 150);
+  },
+
+  stopBgm() {
+    this.bgmPlaying = false;
+    if (this.bgmTimer) {
+      clearInterval(this.bgmTimer);
+      this.bgmTimer = null;
+    }
+  },
+};
+
+/**
  * Kontroler Utama Antarmuka Chat
  */
 class HelpdeskApp {
@@ -529,6 +629,7 @@ class HelpdeskApp {
       statusDot: document.getElementById('statusDot'),
       statusText: document.getElementById('statusText'),
       modeBadge: document.getElementById('modeBadge'),
+      bgmToggleBtn: document.getElementById('bgmToggleBtn'),
       themeToggleBtn: document.getElementById('themeToggleBtn'),
       testConnBtn: document.getElementById('testConnBtn'),
       clearBtn: document.getElementById('clearBtn'),
@@ -562,7 +663,25 @@ class HelpdeskApp {
       this.autoResizeInput();
     });
 
-    this.el.themeToggleBtn.addEventListener('click', () => this.toggleTheme());
+    this.el.themeToggleBtn.addEventListener('click', () => {
+      RetroAudio.playJump();
+      this.toggleTheme();
+    });
+
+    if (this.el.bgmToggleBtn) {
+      this.el.bgmToggleBtn.addEventListener('click', () => {
+        if (RetroAudio.bgmPlaying) {
+          RetroAudio.stopBgm();
+          this.el.bgmToggleBtn.textContent = 'BGM: OFF';
+          this.el.bgmToggleBtn.setAttribute('aria-pressed', 'false');
+        } else {
+          RetroAudio.startBgm();
+          RetroAudio.playCoin();
+          this.el.bgmToggleBtn.textContent = 'BGM: ON';
+          this.el.bgmToggleBtn.setAttribute('aria-pressed', 'true');
+        }
+      });
+    }
     this.el.testConnBtn.addEventListener('click', () => this.checkConnectionStatus());
     this.el.exportBtn.addEventListener('click', () => this.exportHistory());
 
@@ -848,6 +967,7 @@ class HelpdeskApp {
     this.el.loginSubmitBtn.disabled = true;
     try {
       const res = await AIClient.login(username, password, this.settings, false);
+      RetroAudio.playCoin();
       StorageService.saveAuthToken(res.token);
       this.updateGuestBadge(res.role || 'admin');
       if (this.el.loginPassword) this.el.loginPassword.value = '';
@@ -865,6 +985,7 @@ class HelpdeskApp {
     this.el.guestLoginBtn.disabled = true;
     try {
       const res = await AIClient.login('', '', this.settings, true);
+      RetroAudio.playCoin();
       StorageService.saveAuthToken(res.token);
       this.updateGuestBadge('guest', res.guestLimit ?? 5, res.guestLimit ?? 5);
       this.hideLoginPanel();
@@ -914,6 +1035,7 @@ class HelpdeskApp {
     const text = String(rawText ?? '').trim();
     if (!text || this.isProcessing) return;
 
+    RetroAudio.playCoin();
     this.isProcessing = true;
     this.el.sendBtn.disabled = true;
     this.el.chatInput.value = '';
