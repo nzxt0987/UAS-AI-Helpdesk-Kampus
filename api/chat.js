@@ -198,6 +198,7 @@ module.exports = async function handler(req, res) {
     return res.status(200).json({
       output: analysis.output,
       provider: analysis.provider,
+      usage: { prompt_tokens: 0, completion_tokens: 0, total_tokens: 0 },
     });
   }
 
@@ -206,6 +207,7 @@ module.exports = async function handler(req, res) {
     return res.status(200).json({
       output: analysis.info,
       provider: 'knowledge-base',
+      usage: { prompt_tokens: 0, completion_tokens: 0, total_tokens: 0 },
     });
   }
 
@@ -240,6 +242,7 @@ module.exports = async function handler(req, res) {
       return res.status(200).json({
         output: analysis.info,
         provider: 'knowledge-base-fallback',
+        usage: { prompt_tokens: 0, completion_tokens: 0, total_tokens: 0 },
       });
     }
 
@@ -249,11 +252,14 @@ module.exports = async function handler(req, res) {
     return res.status(200).json({
       output: output || analysis.info,
       provider: output ? 'openrouter-env' : 'knowledge-base-fallback',
+      model: aiData?.model || model,
+      usage: aiData?.usage || null,
     });
   } catch {
     return res.status(200).json({
       output: analysis.info,
       provider: 'knowledge-base-fallback',
+      usage: { prompt_tokens: 0, completion_tokens: 0, total_tokens: 0 },
     });
   }
 };

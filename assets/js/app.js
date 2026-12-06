@@ -336,7 +336,7 @@ const AIClient = {
       throw new Error('OpenRouter mengembalikan respons kosong.');
     }
 
-    return { output, provider: 'openrouter' };
+    return { output, provider: 'openrouter', usage: data?.usage || null };
   },
 
   async sendToVercelApi(chatInput, history, settings) {
@@ -387,7 +387,12 @@ const AIClient = {
       throw new Error('Server API mengembalikan respons kosong.');
     }
 
-    return { output, provider: data.provider || 'vercel-api' };
+    return {
+      output,
+      provider: data.provider || 'vercel-api',
+      model: data.model || null,
+      usage: data.usage || null,
+    };
   },
 
   async checkAuth(settings) {
@@ -680,12 +685,17 @@ class HelpdeskApp {
     meta.className = 'message__meta';
     const sender = msg.role === 'user' ? 'Mahasiswa' : 'AI Helpdesk';
     const providerTag = msg.provider ? ` · ${msg.provider}` : '';
+    const totalTokens = msg.usage?.total_tokens;
+    const tokenTag = typeof totalTokens === 'number' ? ` · ${totalTokens} tok` : '';
     const time = new Date(msg.timestamp).toLocaleTimeString('id-ID', {
       hour: '2-digit',
       minute: '2-digit',
     });
     const metaLabel = document.createElement('span');
-    metaLabel.textContent = `${sender}${providerTag} · ${time}`;
+    metaLabel.textContent = `${sender}${providerTag}${tokenTag} · ${time}`;
+    if (msg.usage && typeof totalTokens === 'number') {
+      metaLabel.title = `Prompt: ${msg.usage.prompt_tokens ?? 0} | Completion: ${msg.usage.completion_tokens ?? 0} | Total: ${totalTokens}`;
+    }
     meta.appendChild(metaLabel);
 
     if (msg.role !== 'user' && !msg.isError) {
@@ -872,6 +882,7 @@ class HelpdeskApp {
         role: 'assistant',
         content: result.output,
         provider: result.provider,
+        usage: result.usage || null,
         timestamp: Date.now(),
       });
       this.setStatus(
