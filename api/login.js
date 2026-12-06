@@ -5,6 +5,8 @@ const {
   extractBearerToken,
 } = require('./_auth');
 
+const GUEST_LIMIT = 5;
+
 module.exports = async function handler(req, res) {
   res.setHeader('Content-Type', 'application/json; charset=utf-8');
 
@@ -17,6 +19,8 @@ module.exports = async function handler(req, res) {
       configured: auth.configured,
       authenticated: Boolean(session),
       username: session?.sub || null,
+      role: session?.role || null,
+      guestLimit: GUEST_LIMIT,
     });
   }
 
@@ -32,6 +36,17 @@ module.exports = async function handler(req, res) {
   }
 
   const body = typeof req.body === 'string' ? JSON.parse(req.body || '{}') : (req.body || {});
+  if (body.mode === 'guest' || body.guest === true) {
+    const token = createToken('guest', auth.secret, 'guest');
+    return res.status(200).json({
+      ok: true,
+      token,
+      username: 'guest',
+      role: 'guest',
+      guestLimit: GUEST_LIMIT,
+    });
+  }
+
   const username = String(body.username ?? '').trim();
   const password = String(body.password ?? '').trim();
 
@@ -43,10 +58,11 @@ module.exports = async function handler(req, res) {
     return res.status(401).json({ error: 'Username atau password salah.' });
   }
 
-  const token = createToken(username, auth.secret);
+  const token = createToken(username, auth.secret, 'admin');
   return res.status(200).json({
     ok: true,
     token,
     username,
+    role: 'admin',
   });
 };

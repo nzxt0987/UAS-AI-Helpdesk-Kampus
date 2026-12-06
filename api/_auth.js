@@ -20,9 +20,10 @@ function signPayload(encodedPayload, secret) {
     .digest('base64url');
 }
 
-function createToken(username, secret) {
+function createToken(username, secret, role = 'admin') {
   const payload = {
     sub: username,
+    role,
     exp: Date.now() + TOKEN_TTL_MS,
   };
   const encodedPayload = Buffer.from(JSON.stringify(payload), 'utf8').toString('base64url');

@@ -3,6 +3,31 @@ const path = require('path');
 const { getAuthConfig, verifyToken, extractBearerToken } = require('./_auth');
 
 const FAQ_PATH = path.join(process.cwd(), 'data', 'faq_akademik.json');
+const GUEST_MAX_REQUESTS = 5;
+const GUEST_WINDOW_MS = 24 * 60 * 60 * 1000;
+const guestRateMap = new Map();
+
+function getClientIp(req) {
+  const forwarded = req.headers?.['x-forwarded-for'];
+  if (typeof forwarded === 'string' && forwarded.trim()) {
+    return forwarded.split(',')[0].trim();
+  }
+  return req.socket?.remoteAddress || 'unknown';
+}
+
+function checkAndIncrementGuestQuota(ip) {
+  const now = Date.now();
+  const entry = guestRateMap.get(ip);
+  if (!entry || entry.resetAt <= now) {
+    guestRateMap.set(ip, { count: 1, resetAt: now + GUEST_WINDOW_MS });
+    return { allowed: true, remaining: GUEST_MAX_REQUESTS - 1 };
+  }
+  if (entry.count >= GUEST_MAX_REQUESTS) {
+    return { allowed: false, remaining: 0 };
+  }
+  entry.count += 1;
+  return { allowed: true, remaining: GUEST_MAX_REQUESTS - entry.count };
+}
 
 const GREETING_WORDS = new Set([
   'halo', 'hai', 'hello', 'hi', 'hey',
@@ -166,9 +191,10 @@ module.exports = async function handler(req, res) {
   res.setHeader('Content-Type', 'application/json; charset=utf-8');
 
   const auth = getAuthConfig();
+  let session = null;
   if (auth.configured) {
     const token = extractBearerToken(req);
-    const session = verifyToken(token, auth.secret);
+    session = verifyToken(token, auth.secret);
     if (!session) {
       return res.status(401).json({ error: 'Sesi login tidak valid atau telah berakhir. Silakan login kembali.' });
     }
@@ -178,6 +204,7 @@ module.exports = async function handler(req, res) {
     return res.status(200).json({
       ok: true,
       mode: 'vercel-api',
+      role: session?.role || 'admin',
       hasApiKey: Boolean((process.env.OPENROUTER_API_KEY || '').trim()),
     });
   }
@@ -185,6 +212,23 @@ module.exports = async function handler(req, res) {
   if (req.method !== 'POST') {
     res.setHeader('Allow', 'GET, POST');
     return res.status(405).json({ error: 'Method not allowed' });
+  }
+
+  let guestMeta = {};
+  if (session?.role === 'guest') {
+    const quota = checkAndIncrementGuestQuota(getClientIp(req));
+    if (!quota.allowed) {
+      return res.status(429).json({
+        error: `Kuota Mode Guest (${GUEST_MAX_REQUESTS} pertanyaan) sudah habis. Silakan login sebagai Admin/Dosen untuk akses tanpa batas.`,
+        code: 'GUEST_LIMIT_REACHED',
+        guestRemaining: 0,
+        guestLimit: GUEST_MAX_REQUESTS,
+      });
+    }
+    guestMeta = {
+      guestRemaining: quota.remaining,
+      guestLimit: GUEST_MAX_REQUESTS,
+    };
   }
 
   const body = typeof req.body === 'string' ? JSON.parse(req.body || '{}') : (req.body || {});
@@ -199,6 +243,7 @@ module.exports = async function handler(req, res) {
       output: analysis.output,
       provider: analysis.provider,
       usage: { prompt_tokens: 0, completion_tokens: 0, total_tokens: 0 },
+      ...guestMeta,
     });
   }
 
@@ -208,6 +253,7 @@ module.exports = async function handler(req, res) {
       output: analysis.info,
       provider: 'knowledge-base',
       usage: { prompt_tokens: 0, completion_tokens: 0, total_tokens: 0 },
+      ...guestMeta,
     });
   }
 
@@ -243,6 +289,7 @@ module.exports = async function handler(req, res) {
         output: analysis.info,
         provider: 'knowledge-base-fallback',
         usage: { prompt_tokens: 0, completion_tokens: 0, total_tokens: 0 },
+        ...guestMeta,
       });
     }
 
@@ -254,12 +301,14 @@ module.exports = async function handler(req, res) {
       provider: output ? 'openrouter-env' : 'knowledge-base-fallback',
       model: aiData?.model || model,
       usage: aiData?.usage || null,
+      ...guestMeta,
     });
   } catch {
     return res.status(200).json({
       output: analysis.info,
       provider: 'knowledge-base-fallback',
       usage: { prompt_tokens: 0, completion_tokens: 0, total_tokens: 0 },
+      ...guestMeta,
     });
   }
 };

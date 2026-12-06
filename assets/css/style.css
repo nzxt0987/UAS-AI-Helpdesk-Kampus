@@ -292,6 +292,15 @@ body {
   border: 2px solid var(--black);
 }
 
+.guest-badge {
+  font-family: var(--font-pixel);
+  font-size: 9px;
+  padding: 3px 6px;
+  background: var(--mario-red);
+  color: var(--white);
+  border: 2px solid var(--black);
+}
+
 .toolbar-buttons {
   display: flex;
   flex-wrap: wrap;
@@ -1023,6 +1032,29 @@ body {
   width: 100%;
   padding: 13px 16px;
   font-size: 12px;
+}
+
+.login-divider {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-family: var(--font-pixel);
+  font-size: 9px;
+  color: var(--text-muted);
+}
+
+.login-divider::before,
+.login-divider::after {
+  content: '';
+  flex: 1;
+  height: 2px;
+  background: var(--border-color);
+}
+
+.guest-btn {
+  width: 100%;
+  padding: 11px 14px;
+  font-size: 10px;
 }
 
 .password-field {

@@ -378,6 +378,12 @@ const AIClient = {
       throw err;
     }
 
+    if (response.status === 429) {
+      const err = new Error(data.error || 'Kuota Mode Guest sudah habis.');
+      err.code = data.code || 'GUEST_LIMIT_REACHED';
+      throw err;
+    }
+
     if (!response.ok) {
       throw new Error(data.error || `Server API merespons status HTTP ${response.status}.`);
     }
@@ -392,6 +398,8 @@ const AIClient = {
       provider: data.provider || 'vercel-api',
       model: data.model || null,
       usage: data.usage || null,
+      guestRemaining: typeof data.guestRemaining === 'number' ? data.guestRemaining : null,
+      guestLimit: typeof data.guestLimit === 'number' ? data.guestLimit : null,
     };
   },
 
@@ -415,14 +423,14 @@ const AIClient = {
     }
   },
 
-  async login(username, password, settings) {
+  async login(username, password, settings, isGuest = false) {
     const endpoint = settings.loginEndpoint || APP_CONFIG.defaults.loginEndpoint;
     const res = await this.fetchWithTimeout(
       endpoint,
       {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ username, password }),
+        body: JSON.stringify(isGuest ? { mode: 'guest' } : { username, password }),
       },
       10000
     );
@@ -508,6 +516,8 @@ class HelpdeskApp {
       togglePasswordBtn: document.getElementById('togglePasswordBtn'),
       loginError: document.getElementById('loginError'),
       loginSubmitBtn: document.getElementById('loginSubmitBtn'),
+      guestLoginBtn: document.getElementById('guestLoginBtn'),
+      guestQuotaBadge: document.getElementById('guestQuotaBadge'),
       logoutBtn: document.getElementById('logoutBtn'),
       hudWorld: document.getElementById('hudWorld'),
       chatMessages: document.getElementById('chatMessages'),
@@ -590,6 +600,12 @@ class HelpdeskApp {
       this.el.loginForm.addEventListener('submit', (e) => {
         e.preventDefault();
         this.handleLogin();
+      });
+    }
+
+    if (this.el.guestLoginBtn) {
+      this.el.guestLoginBtn.addEventListener('click', () => {
+        this.handleGuestLogin();
       });
     }
 
@@ -782,20 +798,39 @@ class HelpdeskApp {
     if (this.el.logoutBtn) this.el.logoutBtn.hidden = false;
   }
 
+  updateGuestBadge(role, remaining = null, limit = 5) {
+    if (!this.el.guestQuotaBadge) return;
+    if (role === 'guest') {
+      const rem = typeof remaining === 'number'
+        ? remaining
+        : Number(localStorage.getItem('itb_yadika_guest_remaining') ?? limit);
+      localStorage.setItem('itb_yadika_guest_remaining', String(rem));
+      this.el.guestQuotaBadge.textContent = `Guest: ${rem}/${limit}`;
+      this.el.guestQuotaBadge.hidden = false;
+    } else {
+      localStorage.removeItem('itb_yadika_guest_remaining');
+      this.el.guestQuotaBadge.hidden = true;
+    }
+  }
+
   async initAuthAndStatus() {
     if (this.settings.mode === 'vercel') {
       const authState = await AIClient.checkAuth(this.settings);
       if (authState.available && authState.configured) {
         if (authState.authenticated) {
+          this.updateGuestBadge(authState.role, null, authState.guestLimit || 5);
           this.hideLoginPanel();
         } else {
+          this.updateGuestBadge(null);
           this.showLoginPanel();
         }
       } else {
+        this.updateGuestBadge(null);
         this.hideLoginPanel();
         if (this.el.logoutBtn) this.el.logoutBtn.hidden = true;
       }
     } else {
+      this.updateGuestBadge(null);
       this.hideLoginPanel();
       if (this.el.logoutBtn) this.el.logoutBtn.hidden = true;
     }
@@ -812,8 +847,9 @@ class HelpdeskApp {
 
     this.el.loginSubmitBtn.disabled = true;
     try {
-      const res = await AIClient.login(username, password, this.settings);
+      const res = await AIClient.login(username, password, this.settings, false);
       StorageService.saveAuthToken(res.token);
+      this.updateGuestBadge(res.role || 'admin');
       if (this.el.loginPassword) this.el.loginPassword.value = '';
       this.hideLoginPanel();
       this.checkConnectionStatus();
@@ -822,6 +858,22 @@ class HelpdeskApp {
       this.showLoginPanel(err.message);
     } finally {
       this.el.loginSubmitBtn.disabled = false;
+    }
+  }
+
+  async handleGuestLogin() {
+    this.el.guestLoginBtn.disabled = true;
+    try {
+      const res = await AIClient.login('', '', this.settings, true);
+      StorageService.saveAuthToken(res.token);
+      this.updateGuestBadge('guest', res.guestLimit ?? 5, res.guestLimit ?? 5);
+      this.hideLoginPanel();
+      this.checkConnectionStatus();
+      this.showToast(`Masuk sebagai Guest (kuota ${res.guestLimit ?? 5} pertanyaan).`);
+    } catch (err) {
+      this.showLoginPanel(err.message);
+    } finally {
+      this.el.guestLoginBtn.disabled = false;
     }
   }
 
@@ -885,11 +937,14 @@ class HelpdeskApp {
         usage: result.usage || null,
         timestamp: Date.now(),
       });
+      if (typeof result.guestRemaining === 'number') {
+        this.updateGuestBadge('guest', result.guestRemaining, result.guestLimit || 5);
+      }
       this.setStatus(
         result.provider === 'openrouter' && this.settings.mode === 'auto' ? 'fallback' : 'online',
         result.provider === 'n8n'
           ? 'Terhubung ke n8n'
-          : result.provider === 'openrouter-env' || result.provider === 'knowledge-base' || result.provider === 'knowledge-base-fallback' || result.provider === 'scope-guard'
+          : result.provider === 'openrouter-env' || result.provider === 'knowledge-base' || result.provider === 'knowledge-base-fallback' || result.provider === 'scope-guard' || result.provider === 'coming-soon'
             ? 'Aktif (Server API)'
             : 'Aktif (OpenRouter)'
       );
@@ -897,7 +952,11 @@ class HelpdeskApp {
       this.removeTypingIndicator();
       if (err?.code === 'UNAUTHORIZED') {
         StorageService.clearAuthToken();
+        this.updateGuestBadge(null);
         this.showLoginPanel(err.message);
+      } else if (err?.code === 'GUEST_LIMIT_REACHED') {
+        this.updateGuestBadge('guest', 0, 5);
+        this.showToast('Kuota Guest (5/5) habis. Klik Keluar untuk login Admin.');
       }
       this.appendMessage({
         role: 'assistant',
