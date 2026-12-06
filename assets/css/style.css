@@ -875,7 +875,13 @@ body {
   border-radius: 50%;
   animation: blinkCoin 0.8s infinite alternate;
   cursor: pointer;
-  transition: transform 0.15s ease;
+  transition: transform 0.2s ease, opacity 0.2s ease;
+}
+
+.coin--collected {
+  opacity: 0;
+  transform: translateY(-24px) scale(1.25);
+  pointer-events: none;
 }
 
 .coin:active {

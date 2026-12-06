@@ -494,7 +494,13 @@ const RetroAudio = {
   ctx: null,
   bgmTimer: null,
   bgmPlaying: false,
+  unlocked: false,
   noteStep: 0,
+
+  unlock() {
+    this.unlocked = true;
+    this.ensureContext();
+  },
 
   ensureContext() {
     if (!this.ctx) {
@@ -530,12 +536,12 @@ const RetroAudio = {
     osc.stop(now + duration + 0.02);
   },
 
-  playCoin() {
-    this.playTone(987.77, 0, 0.075, 'square', 0.065);
-    this.playTone(1318.51, 0.075, 0.32, 'square', 0.065);
+  playCoin(volume = 0.065) {
+    this.playTone(987.77, 0, 0.075, 'square', volume);
+    this.playTone(1318.51, 0.075, 0.34, 'square', volume);
   },
 
-  playJump() {
+  playJump(volume = 0.04) {
     const ctx = this.ensureContext();
     if (!ctx) return;
     const now = ctx.currentTime;
@@ -544,7 +550,7 @@ const RetroAudio = {
     osc.type = 'square';
     osc.frequency.setValueAtTime(240, now);
     osc.frequency.exponentialRampToValueAtTime(620, now + 0.12);
-    gain.gain.setValueAtTime(0.04, now);
+    gain.gain.setValueAtTime(volume, now);
     gain.gain.exponentialRampToValueAtTime(0.001, now + 0.13);
     osc.connect(gain);
     gain.connect(ctx.destination);
@@ -652,6 +658,7 @@ class HelpdeskApp {
     this.renderHistory();
     this.syncSettingsForm();
     this.initAuthAndStatus();
+    this.startSceneryLoop();
   }
 
   cacheDom() {
@@ -775,9 +782,16 @@ class HelpdeskApp {
       });
     }
 
+    document.addEventListener('pointerdown', () => RetroAudio.unlock(), { once: true });
+
     document.querySelectorAll('.coin, .block-question').forEach((el) => {
       el.addEventListener('click', () => {
+        RetroAudio.unlock();
         RetroAudio.playCoin();
+        if (el.classList.contains('coin')) {
+          el.classList.add('coin--collected');
+          setTimeout(() => el.classList.remove('coin--collected'), 1200);
+        }
       });
     });
 
@@ -797,6 +811,55 @@ class HelpdeskApp {
         this.showToast('Berhasil keluar dari sesi.');
       });
     }
+  }
+
+  startSceneryLoop() {
+    const runner = document.querySelector('.mario-runner');
+    const sprite = document.querySelector('.mario-sprite');
+    const coins = Array.from(document.querySelectorAll('.coin-row .coin'));
+    if (!runner || !sprite || coins.length === 0) return;
+
+    const collected = new Set();
+    let prevMarioLeft = 0;
+    let prevSpriteBottom = null;
+    let jumping = false;
+
+    setInterval(() => {
+      if (document.visibilityState !== 'visible') return;
+      const mRect = runner.getBoundingClientRect();
+      const sRect = sprite.getBoundingClientRect();
+
+      // Reset koin saat Mario mengulang dari kiri
+      if (mRect.left < prevMarioLeft - 120) {
+        collected.clear();
+        coins.forEach((c) => c.classList.remove('coin--collected'));
+      }
+      prevMarioLeft = mRect.left;
+
+      // Deteksi awal lompatan Mario untuk efek suara Jump
+      if (prevSpriteBottom !== null) {
+        const rising = sRect.bottom < prevSpriteBottom - 2;
+        if (rising && !jumping) {
+          jumping = true;
+          if (RetroAudio.unlocked) RetroAudio.playJump(0.02);
+        } else if (!rising && sRect.bottom >= prevSpriteBottom) {
+          jumping = false;
+        }
+      }
+      prevSpriteBottom = sRect.bottom;
+
+      // Deteksi Mario mengambil koin
+      coins.forEach((coin, idx) => {
+        if (collected.has(idx)) return;
+        const cRect = coin.getBoundingClientRect();
+        const overlapX = mRect.right >= cRect.left && mRect.left <= cRect.right;
+        if (overlapX) {
+          collected.add(idx);
+          coin.classList.add('coin--collected');
+          if (RetroAudio.unlocked) RetroAudio.playCoin(0.045);
+        }
+      });
+    }, 70);
   }
 
   applyTheme(theme) {
