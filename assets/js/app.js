@@ -628,11 +628,15 @@ class HelpdeskApp {
     for (const topic of APP_CONFIG.quickTopics) {
       const btn = document.createElement('button');
       btn.type = 'button';
-      btn.className = 'topic-chip';
-      btn.title = topic.title;
-      btn.innerHTML = `<span class="topic-badge">${escapeHtml(topic.label)}</span><span>${escapeHtml(topic.title)}</span>`;
+      btn.className = `topic-chip${topic.comingSoon ? ' topic-chip--soon' : ''}`;
+      btn.title = topic.comingSoon ? `${topic.title} (Coming Soon)` : topic.title;
+      btn.innerHTML = `<span class="topic-badge">${escapeHtml(topic.label)}</span><span class="topic-title">${escapeHtml(topic.title)}</span>${topic.comingSoon ? '<span class="topic-soon">SOON</span>' : ''}`;
       btn.addEventListener('click', () => {
         if (this.isProcessing) return;
+        if (topic.comingSoon) {
+          this.showToast(`Fitur ${topic.title} masih Coming Soon (belum ada di database).`);
+          return;
+        }
         this.el.chatInput.value = topic.prompt;
         this.autoResizeInput();
         this.handleSend(topic.prompt);

@@ -123,6 +123,14 @@ function analyzeQuestion(question, rows) {
     };
   }
 
+  if (best.comingSoon) {
+    return {
+      readyForAI: false,
+      provider: 'coming-soon',
+      output: best.jawaban_sumber,
+    };
+  }
+
   const context = [
     `Kategori: ${best.kategori}`,
     best.pertanyaan_contoh ? `Pertanyaan referensi: ${best.pertanyaan_contoh}` : '',

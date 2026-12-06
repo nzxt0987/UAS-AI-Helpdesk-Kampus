@@ -36,23 +36,26 @@
   },
   {
     "kategori": "UKT",
+    "comingSoon": true,
     "kata_kunci": "ukt|spp|uang kuliah|uang semester|pembayaran|bayar kuliah|tagihan|cicilan|keuangan",
     "pertanyaan_contoh": "Bagaimana alur dan ketentuan pembayaran UKT atau uang semester di ITB Yadika?",
-    "jawaban_sumber": "Ketentuan umum pembayaran UKT / uang semester di ITB Yadika:\n1. Cek rincian tagihan semester aktif melalui portal SIAKAD atau bagian Keuangan kampus.\n2. Lakukan pembayaran sesuai jadwal registrasi semester agar status mahasiswa tetap aktif dan akses pengisian KRS di SIAKAD terbuka.\n3. Simpan bukti pembayaran resmi untuk verifikasi apabila status pembayaran di SIAKAD belum otomatis ter-update.\n4. Jika mengalami kendala pembayaran, pengajuan keringanan, atau cicilan, segera hubungi Bagian Keuangan / BAAK ITB Yadika sebelum batas akhir masa registrasi.",
-    "sumber": "Panduan Administrasi Keuangan & BAAK ITB Yadika"
+    "jawaban_sumber": "Fitur informasi **Pembayaran UKT / SPP** masih **Coming Soon** karena databasenya belum tersedia. Untuk informasi tagihan atau pembayaran terbaru, silakan hubungi Bagian Keuangan / BAAK ITB Yadika.",
+    "sumber": "AI Helpdesk ITB Yadika (Coming Soon)"
   },
   {
     "kategori": "Cuti Kuliah",
+    "comingSoon": true,
     "kata_kunci": "cuti|cuti kuliah|berhenti sementara|aktif kuliah|surat keterangan aktif|pengajuan cuti",
     "pertanyaan_contoh": "Apa saja syarat dan prosedur pengajuan cuti kuliah di ITB Yadika?",
-    "jawaban_sumber": "Prosedur umum pengajuan Cuti Kuliah di ITB Yadika:\n1. Pastikan mahasiswa tidak memiliki tunggakan administrasi/keuangan semester berjalan atau sebelumnya.\n2. Ajukan permohonan cuti kuliah secara resmi sebelum masa pengisian KRS berakhir agar tidak dianggap mangkir.\n3. Konsultasikan rencana cuti dengan Dosen Pembimbing Akademik (DPA) dan Ketua Program Studi untuk mendapatkan persetujuan.\n4. Serahkan formulir/surat permohonan cuti beserta dokumen pendukung ke Biro Administrasi Akademik (BAAK) untuk penerbitan surat izin cuti resmi.",
-    "sumber": "Pedoman Akademik & BAAK ITB Yadika"
+    "jawaban_sumber": "Fitur informasi **Cuti Kuliah** masih **Coming Soon** karena databasenya belum tersedia. Untuk prosedur pengajuan cuti kuliah, silakan hubungi BAAK atau Program Studi Anda.",
+    "sumber": "AI Helpdesk ITB Yadika (Coming Soon)"
   },
   {
     "kategori": "Wisuda",
+    "comingSoon": true,
     "kata_kunci": "wisuda|yudisium|kelulusan|ijazah|transkrip|bebas pustaka|bebas tanggungan",
     "pertanyaan_contoh": "Apa saja syarat pendaftaran yudisium dan wisuda di ITB Yadika?",
-    "jawaban_sumber": "Persyaratan umum pendaftaran Yudisium dan Wisuda di ITB Yadika:\n1. Telah lulus seluruh mata kuliah wajib/pilihan, memenuhi total SKS kelulusan, dan lulus Sidang Skripsi/Tugas Akhir beserta revisinya.\n2. Memenuhi target minimal poin SKKM sesuai jenjang (D3/S1).\n3. Menyelesaikan surat bebas tanggungan (perpustakaan, laboratorium, dan administrasi keuangan).\n4. Melengkapi berkas pendaftaran yudisium/wisuda (pas foto resmi, verifikasi data ijazah/transkrip di SIAKAD, dan formulir pendaftaran) sesuai jadwal panitia wisuda & BAAK.",
-    "sumber": "Pedoman Akademik & Panitia Wisuda ITB Yadika"
+    "jawaban_sumber": "Fitur informasi **Wisuda & Yudisium** masih **Coming Soon** karena databasenya belum tersedia. Untuk persyaratan yudisium/wisuda terbaru, silakan hubungi BAAK atau Panitia Wisuda ITB Yadika.",
+    "sumber": "AI Helpdesk ITB Yadika (Coming Soon)"
   }
 ]
