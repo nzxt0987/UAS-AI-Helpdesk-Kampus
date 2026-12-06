@@ -408,6 +408,7 @@ body {
   text-shadow: 2px 2px 0 var(--question-shadow);
   box-shadow: inset 2px 2px 0 #ffe082, inset -2px -2px 0 var(--question-shadow);
   transition: transform 0.12s ease;
+  cursor: pointer;
 }
 
 .block-question:hover {
@@ -860,6 +861,8 @@ body {
   left: 18%;
   display: flex;
   gap: 18px;
+  pointer-events: auto;
+  z-index: 3;
 }
 
 .coin {
@@ -871,6 +874,12 @@ body {
   border-bottom-color: #a85000;
   border-radius: 50%;
   animation: blinkCoin 0.8s infinite alternate;
+  cursor: pointer;
+  transition: transform 0.15s ease;
+}
+
+.coin:active {
+  transform: translateY(-14px) scale(1.15);
 }
 
 .coin:nth-child(2) {

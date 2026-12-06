@@ -531,8 +531,8 @@ const RetroAudio = {
   },
 
   playCoin() {
-    this.playTone(987.77, 0, 0.07, 'square', 0.055);
-    this.playTone(1318.51, 0.07, 0.16, 'square', 0.055);
+    this.playTone(987.77, 0, 0.075, 'square', 0.065);
+    this.playTone(1318.51, 0.075, 0.32, 'square', 0.065);
   },
 
   playJump() {
@@ -558,24 +558,71 @@ const RetroAudio = {
     this.bgmPlaying = true;
     this.noteStep = 0;
 
-    // Melodi 8-bit ceria (frekuensi Hz, 0 = jeda)
-    const melody = [
-      659, 659, 0, 659, 0, 523, 659, 0,
-      784, 0, 0, 0, 392, 0, 0, 0,
-      523, 0, 0, 392, 0, 0, 330, 0,
-      0, 440, 0, 494, 0, 466, 440, 0,
-      392, 659, 784, 880, 0, 698, 784, 0,
-      659, 0, 523, 587, 494, 0, 0, 0,
+    // Melodi Overworld lengkap (Intro + Bagian A + Bagian B + Bagian C)
+    const overworldLead = [
+      // Intro
+      659, 659, 0, 659, 0, 523, 659, 0, 784, 0, 0, 0, 392, 0, 0, 0,
+      // Bagian A1
+      523, 0, 0, 392, 0, 0, 330, 0, 0, 440, 0, 494, 0, 466, 440, 0,
+      392, 659, 784, 880, 0, 698, 784, 0, 659, 0, 523, 587, 494, 0, 0, 0,
+      // Bagian A2
+      523, 0, 0, 392, 0, 0, 330, 0, 0, 440, 0, 494, 0, 466, 440, 0,
+      392, 659, 784, 880, 0, 698, 784, 0, 659, 0, 523, 587, 494, 0, 0, 0,
+      // Bagian B1
+      0, 0, 784, 740, 698, 622, 0, 659, 0, 415, 440, 523, 0, 440, 523, 587,
+      0, 0, 784, 740, 698, 622, 0, 659, 0, 1046, 0, 1046, 1046, 0, 0, 0,
+      // Bagian B2
+      0, 0, 784, 740, 698, 622, 0, 659, 0, 415, 440, 523, 0, 440, 523, 587,
+      0, 0, 622, 0, 0, 587, 0, 0, 523, 0, 0, 0, 0, 0, 0, 0,
+      // Bagian C (Bridge)
+      523, 523, 0, 523, 0, 523, 587, 0, 659, 523, 0, 440, 392, 0, 0, 0,
+      523, 523, 0, 523, 0, 523, 587, 659, 0, 0, 0, 0, 0, 0, 0, 0,
+      523, 523, 0, 523, 0, 523, 587, 0, 659, 523, 0, 440, 392, 0, 0, 0,
+    ];
+
+    const overworldBass = [
+      196, 196, 0, 196, 0, 196, 196, 0, 196, 0, 0, 0, 98, 0, 0, 0,
+      131, 0, 0, 196, 0, 0, 165, 0, 0, 220, 0, 247, 0, 233, 220, 0,
+      196, 330, 392, 440, 0, 349, 392, 0, 330, 0, 262, 294, 247, 0, 0, 0,
+      131, 0, 0, 196, 0, 0, 165, 0, 0, 220, 0, 247, 0, 233, 220, 0,
+      196, 330, 392, 440, 0, 349, 392, 0, 330, 0, 262, 294, 247, 0, 0, 0,
+      131, 0, 196, 0, 262, 0, 196, 0, 175, 0, 262, 0, 175, 0, 262, 0,
+      131, 0, 196, 0, 262, 0, 196, 0, 196, 0, 392, 0, 392, 0, 196, 0,
+      131, 0, 196, 0, 262, 0, 196, 0, 175, 0, 262, 0, 175, 0, 262, 0,
+      131, 0, 208, 0, 196, 0, 196, 0, 131, 0, 196, 0, 131, 0, 0, 0,
+      208, 0, 208, 0, 233, 0, 233, 0, 262, 0, 196, 0, 131, 0, 0, 0,
+      208, 0, 208, 0, 233, 0, 233, 0, 196, 0, 0, 0, 196, 0, 0, 0,
+      208, 0, 208, 0, 233, 0, 233, 0, 262, 0, 196, 0, 131, 0, 0, 0,
+    ];
+
+    // Tema Underground Level 1-2 (saat mode gelap aktif)
+    const undergroundLead = [
+      262, 523, 220, 440, 233, 466, 0, 0, 0, 0, 0, 0,
+      262, 523, 220, 440, 233, 466, 0, 0, 0, 0, 0, 0,
+      175, 349, 147, 294, 156, 311, 0, 0, 0, 0, 0, 0,
+      175, 349, 147, 294, 156, 311, 0, 0, 0, 0,
+      311, 294, 277, 262, 0, 311, 0, 294, 0, 208, 0, 196, 0, 277, 0, 262,
+      0, 370, 0, 349, 0, 330, 0, 466, 0, 440, 0, 415, 0, 311, 0, 247, 0, 233, 0, 220, 0, 208, 0, 0, 0, 0,
     ];
 
     this.bgmTimer = setInterval(() => {
       if (!this.bgmPlaying) return;
-      const freq = melody[this.noteStep % melody.length];
-      if (freq > 0) {
-        this.playTone(freq, 0, 0.11, 'square', 0.025);
+      const isUnderground = document.documentElement.dataset.theme === 'dark';
+
+      if (isUnderground) {
+        const freq = undergroundLead[this.noteStep % undergroundLead.length];
+        if (freq > 0) {
+          this.playTone(freq, 0, 0.12, 'triangle', 0.04);
+        }
+      } else {
+        const idx = this.noteStep % overworldLead.length;
+        const lead = overworldLead[idx];
+        const bass = overworldBass[idx];
+        if (lead > 0) this.playTone(lead, 0, 0.11, 'square', 0.024);
+        if (bass > 0) this.playTone(bass, 0, 0.12, 'triangle', 0.025);
       }
       this.noteStep += 1;
-    }, 150);
+    }, 145);
   },
 
   stopBgm() {
@@ -727,6 +774,12 @@ class HelpdeskApp {
         this.handleGuestLogin();
       });
     }
+
+    document.querySelectorAll('.coin, .block-question').forEach((el) => {
+      el.addEventListener('click', () => {
+        RetroAudio.playCoin();
+      });
+    });
 
     if (this.el.togglePasswordBtn && this.el.loginPassword) {
       this.el.togglePasswordBtn.addEventListener('click', () => {
