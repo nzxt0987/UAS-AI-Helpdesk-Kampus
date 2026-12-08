@@ -499,7 +499,14 @@ const RetroAudio = {
 
   unlock() {
     this.unlocked = true;
-    this.ensureContext();
+    return this.ensureContext();
+  },
+
+  lock() {
+    this.unlocked = false;
+    if (this.ctx && this.ctx.state === 'running') {
+      this.ctx.suspend().catch(() => {});
+    }
   },
 
   ensureContext() {
@@ -633,6 +640,7 @@ const RetroAudio = {
 
   stopBgm() {
     this.bgmPlaying = false;
+    this.noteStep = 0;
     if (this.bgmTimer) {
       clearInterval(this.bgmTimer);
       this.bgmTimer = null;
@@ -650,6 +658,8 @@ class HelpdeskApp {
     this.sessionId = StorageService.getSessionId();
     this.theme = StorageService.loadTheme();
     this.isProcessing = false;
+    this.isAuthenticated = false;
+    this.pendingBgmResumeHandler = null;
 
     this.cacheDom();
     this.applyTheme(this.theme);
@@ -724,16 +734,15 @@ class HelpdeskApp {
 
     if (this.el.bgmToggleBtn) {
       this.el.bgmToggleBtn.addEventListener('click', () => {
+        this.clearPendingBgmResume();
         if (RetroAudio.bgmPlaying) {
           RetroAudio.stopBgm();
-          this.el.bgmToggleBtn.textContent = 'BGM: OFF';
-          this.el.bgmToggleBtn.setAttribute('aria-pressed', 'false');
         } else {
+          RetroAudio.unlock();
           RetroAudio.startBgm();
           RetroAudio.playCoin();
-          this.el.bgmToggleBtn.textContent = 'BGM: ON';
-          this.el.bgmToggleBtn.setAttribute('aria-pressed', 'true');
         }
+        this.syncBgmButton();
       });
     }
     this.el.testConnBtn.addEventListener('click', () => this.checkConnectionStatus());
@@ -782,10 +791,9 @@ class HelpdeskApp {
       });
     }
 
-    document.addEventListener('pointerdown', () => RetroAudio.unlock(), { once: true });
-
     document.querySelectorAll('.coin, .block-question').forEach((el) => {
       el.addEventListener('click', () => {
+        if (!this.isAuthenticated) return;
         RetroAudio.unlock();
         RetroAudio.playCoin();
         if (el.classList.contains('coin')) {
@@ -807,7 +815,9 @@ class HelpdeskApp {
     if (this.el.logoutBtn) {
       this.el.logoutBtn.addEventListener('click', () => {
         StorageService.clearAuthToken();
+        this.updateGuestBadge(null);
         this.showLoginPanel();
+        if (this.el.logoutBtn) this.el.logoutBtn.hidden = true;
         this.showToast('Berhasil keluar dari sesi.');
       });
     }
@@ -841,7 +851,7 @@ class HelpdeskApp {
         const rising = sRect.bottom < prevSpriteBottom - 2;
         if (rising && !jumping) {
           jumping = true;
-          if (RetroAudio.unlocked) RetroAudio.playJump(0.02);
+          if (this.isAuthenticated && RetroAudio.unlocked) RetroAudio.playJump(0.02);
         } else if (!rising && sRect.bottom >= prevSpriteBottom) {
           jumping = false;
         }
@@ -856,7 +866,7 @@ class HelpdeskApp {
         if (overlapX) {
           collected.add(idx);
           coin.classList.add('coin--collected');
-          if (RetroAudio.unlocked) RetroAudio.playCoin(0.045);
+          if (this.isAuthenticated && RetroAudio.unlocked) RetroAudio.playCoin(0.045);
         }
       });
     }, 70);
@@ -1017,7 +1027,68 @@ class HelpdeskApp {
     this.el.modeBadge.textContent = modeLabels[this.settings.mode] || 'Mode: Server API (.env)';
   }
 
+  syncBgmButton() {
+    if (!this.el.bgmToggleBtn) return;
+    const isPlaying = RetroAudio.bgmPlaying;
+    this.el.bgmToggleBtn.textContent = isPlaying ? 'BGM: ON' : 'BGM: OFF';
+    this.el.bgmToggleBtn.setAttribute('aria-pressed', String(isPlaying));
+  }
+
+  clearPendingBgmResume() {
+    if (!this.pendingBgmResumeHandler) return;
+    document.removeEventListener('pointerdown', this.pendingBgmResumeHandler);
+    document.removeEventListener('keydown', this.pendingBgmResumeHandler);
+    this.pendingBgmResumeHandler = null;
+  }
+
+  armPendingBgmResume() {
+    if (this.pendingBgmResumeHandler) return;
+    this.pendingBgmResumeHandler = (e) => {
+      if (!this.isAuthenticated) {
+        this.clearPendingBgmResume();
+        return;
+      }
+      const target = e.target instanceof Element ? e.target : null;
+      if (target && target.closest('#bgmToggleBtn, #logoutBtn')) {
+        return;
+      }
+      this.clearPendingBgmResume();
+      RetroAudio.unlock();
+      RetroAudio.startBgm();
+      this.syncBgmButton();
+    };
+    document.addEventListener('pointerdown', this.pendingBgmResumeHandler);
+    document.addEventListener('keydown', this.pendingBgmResumeHandler);
+  }
+
+  startBgmAuto(fromUserGesture = false) {
+    if (!this.isAuthenticated) return;
+    if (fromUserGesture) {
+      this.clearPendingBgmResume();
+      RetroAudio.unlock();
+      RetroAudio.startBgm();
+      this.syncBgmButton();
+      return;
+    }
+
+    const ctx = RetroAudio.ensureContext();
+    if (ctx && ctx.state === 'running') {
+      RetroAudio.unlocked = true;
+      RetroAudio.startBgm();
+      this.syncBgmButton();
+    } else {
+      RetroAudio.stopBgm();
+      this.syncBgmButton();
+      this.armPendingBgmResume();
+    }
+  }
+
   showLoginPanel(message = '') {
+    this.isAuthenticated = false;
+    this.clearPendingBgmResume();
+    RetroAudio.stopBgm();
+    RetroAudio.lock();
+    this.syncBgmButton();
     if (!this.el.loginOverlay) return;
     if (this.el.loginError) {
       this.el.loginError.textContent = message;
@@ -1053,21 +1124,27 @@ class HelpdeskApp {
       const authState = await AIClient.checkAuth(this.settings);
       if (authState.available && authState.configured) {
         if (authState.authenticated) {
+          this.isAuthenticated = true;
           this.updateGuestBadge(authState.role, null, authState.guestLimit || 5);
           this.hideLoginPanel();
+          this.startBgmAuto(false);
         } else {
           this.updateGuestBadge(null);
           this.showLoginPanel();
         }
       } else {
+        this.isAuthenticated = true;
         this.updateGuestBadge(null);
         this.hideLoginPanel();
         if (this.el.logoutBtn) this.el.logoutBtn.hidden = true;
+        this.startBgmAuto(false);
       }
     } else {
+      this.isAuthenticated = true;
       this.updateGuestBadge(null);
       this.hideLoginPanel();
       if (this.el.logoutBtn) this.el.logoutBtn.hidden = true;
+      this.startBgmAuto(false);
     }
     this.checkConnectionStatus();
   }
@@ -1081,13 +1158,15 @@ class HelpdeskApp {
     }
 
     this.el.loginSubmitBtn.disabled = true;
+    RetroAudio.unlock();
     try {
       const res = await AIClient.login(username, password, this.settings, false);
-      RetroAudio.playCoin();
       StorageService.saveAuthToken(res.token);
+      this.isAuthenticated = true;
       this.updateGuestBadge(res.role || 'admin');
       if (this.el.loginPassword) this.el.loginPassword.value = '';
       this.hideLoginPanel();
+      this.startBgmAuto(true);
       this.checkConnectionStatus();
       this.showToast(`Selamat datang, ${res.username}!`);
     } catch (err) {
@@ -1099,12 +1178,14 @@ class HelpdeskApp {
 
   async handleGuestLogin() {
     this.el.guestLoginBtn.disabled = true;
+    RetroAudio.unlock();
     try {
       const res = await AIClient.login('', '', this.settings, true);
-      RetroAudio.playCoin();
       StorageService.saveAuthToken(res.token);
+      this.isAuthenticated = true;
       this.updateGuestBadge('guest', res.guestLimit ?? 5, res.guestLimit ?? 5);
       this.hideLoginPanel();
+      this.startBgmAuto(true);
       this.checkConnectionStatus();
       this.showToast(`Masuk sebagai Guest (kuota ${res.guestLimit ?? 5} pertanyaan).`);
     } catch (err) {
