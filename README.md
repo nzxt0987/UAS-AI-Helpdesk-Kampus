@@ -22,6 +22,14 @@ Aplikasi ini dibangun dengan arsitektur **Pure Web + Vercel Serverless API** tan
 
 ---
 
+## Manfaat
+
+1. **Bagi Mahasiswa ITB Yadika:** Mendapatkan informasi layanan akademik (KRS, KKN, SKKM, Skripsi) dengan cepat 24/7 tanpa harus menunggu antrean layanan administrasi kampus.
+2. **Bagi Bagian Akademik / BAAK:** Mengurangi beban pertanyaan berulang (*frequently asked questions*) karena sudah ditangani otomatis berdasarkan *knowledge base* resmi kampus.
+3. **Bagi Pengembang & Pembelajaran AI:** Menjadi implementasi nyata integrasi aplikasi web statis dengan LLM (OpenRouter + *Scope Guard* + *Knowledge Base* JSON) yang aman tanpa database eksternal.
+
+---
+
 ## Arsitektur & Alur Kerja
 
 ```mermaid
@@ -90,6 +98,17 @@ UAS-AI-Helpdesk-Kampus/
 
 ---
 
-## Video Demo
+## Screenshot & Video Demo
+
+### Screenshot Aplikasi
+| Mode Terang (`World 1-1`) | Mode Gelap (`World 1-2`) |
+| :---: | :---: |
+| ![Tampilan Mode Terang](docs/light-theme.png) | ![Tampilan Mode Gelap](docs/dark-theme.png) |
+
+| Contoh Jawaban KRS | Contoh Jawaban Skripsi & Validasi Out-of-Scope |
+| :---: | :---: |
+| ![Contoh Jawaban KRS](docs/syarat-krs.png) | ![Contoh Jawaban Skripsi](docs/syarat-skripsi%26validasigame.png) |
+
+### Video Demo
 - **Google Drive (Streaming/Publik):** [Tonton Video Demo di Google Drive](https://drive.google.com/drive/folders/1I5NRnZalpHuqExid5xhkIdSkCy-0GO7P?usp=sharing)
 - **File Lokal Repository:** [`docs/TC-AI-HELPDESK-KAMPUS.mp4`](docs/TC-AI-HELPDESK-KAMPUS.mp4)
