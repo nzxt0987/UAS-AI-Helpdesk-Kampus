@@ -113,6 +113,6 @@ UAS-AI-Helpdesk-Kampus/
 | :---: | :---: | :---: |
 | ![Contoh Jawaban Skripsi](docs/syarat-skripsi.png) | ![Validasi Di Luar Konteks](docs/validasi-di-luar-konteks%26limit.png) | ![Limit Kuota Guest](docs/limit.png) |
 
-### Video Demo
-- **Google Drive (Streaming/Publik):** [Tonton Video Demo di Google Drive](https://drive.google.com/drive/folders/1I5NRnZalpHuqExid5xhkIdSkCy-0GO7P?usp=sharing)
+### Video Demo & Dokumentasi (Google Drive)
+- **Google Drive (Folder Docs & Video Demo):** [Buka Folder Google Drive](https://drive.google.com/drive/folders/1txJ1PUxGAV8xP6ufSMxUsYvoa_3xR3ut?usp=sharing)
 - **File Lokal Repository:** [`docs/TestCase-AI-HELPDESK-KAMPUS.mp4`](docs/TestCase-AI-HELPDESK-KAMPUS.mp4)
