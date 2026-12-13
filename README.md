@@ -101,14 +101,18 @@ UAS-AI-Helpdesk-Kampus/
 ## Screenshot & Video Demo
 
 ### Screenshot Aplikasi
-| Mode Terang (`World 1-1`) | Mode Gelap (`World 1-2`) |
-| :---: | :---: |
-| ![Tampilan Mode Terang](docs/light-theme.png) | ![Tampilan Mode Gelap](docs/dark-theme.png) |
+| Halaman Login (`PLAYER LOGIN`) | Mode Terang (`World 1-1`) | Mode Gelap (`World 1-2`) |
+| :---: | :---: | :---: |
+| ![Halaman Login](docs/login.png) | ![Tampilan Mode Terang](docs/light-theme.png) | ![Tampilan Mode Gelap](docs/dark-theme.png) |
 
-| Contoh Jawaban KRS | Contoh Jawaban Skripsi & Validasi Out-of-Scope |
-| :---: | :---: |
-| ![Contoh Jawaban KRS](docs/syarat-krs.png) | ![Contoh Jawaban Skripsi](docs/syarat-skripsi%26validasigame.png) |
+| Syarat KRS | Syarat KKN | Syarat SKKM |
+| :---: | :---: | :---: |
+| ![Contoh Jawaban KRS](docs/syarat-krs.png) | ![Contoh Jawaban KKN](docs/syarat-kkn.png) | ![Contoh Jawaban SKKM](docs/syarat-skkm.png) |
+
+| Syarat Skripsi | Validasi Out-of-Scope | Limit Kuota Guest (`5/5`) |
+| :---: | :---: | :---: |
+| ![Contoh Jawaban Skripsi](docs/syarat-skripsi.png) | ![Validasi Di Luar Konteks](docs/validasi-di-luar-konteks%26limit.png) | ![Limit Kuota Guest](docs/limit.png) |
 
 ### Video Demo
 - **Google Drive (Streaming/Publik):** [Tonton Video Demo di Google Drive](https://drive.google.com/drive/folders/1I5NRnZalpHuqExid5xhkIdSkCy-0GO7P?usp=sharing)
-- **File Lokal Repository:** [`docs/TC-AI-HELPDESK-KAMPUS.mp4`](docs/TC-AI-HELPDESK-KAMPUS.mp4)
+- **File Lokal Repository:** [`docs/TestCase-AI-HELPDESK-KAMPUS.mp4`](docs/TestCase-AI-HELPDESK-KAMPUS.mp4)
