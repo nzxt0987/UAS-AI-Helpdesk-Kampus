@@ -1125,7 +1125,8 @@ class HelpdeskApp {
       if (authState.available && authState.configured) {
         if (authState.authenticated) {
           this.isAuthenticated = true;
-          this.updateGuestBadge(authState.role, null, authState.guestLimit || 5);
+          const rem = typeof authState.guestRemaining === 'number' ? authState.guestRemaining : null;
+          this.updateGuestBadge(authState.role, rem, authState.guestLimit || 5);
           this.hideLoginPanel();
           this.startBgmAuto(false);
         } else {
@@ -1183,11 +1184,12 @@ class HelpdeskApp {
       const res = await AIClient.login('', '', this.settings, true);
       StorageService.saveAuthToken(res.token);
       this.isAuthenticated = true;
-      this.updateGuestBadge('guest', res.guestLimit ?? 5, res.guestLimit ?? 5);
+      const rem = typeof res.guestRemaining === 'number' ? res.guestRemaining : (res.guestLimit ?? 5);
+      this.updateGuestBadge('guest', rem, res.guestLimit ?? 5);
       this.hideLoginPanel();
       this.startBgmAuto(true);
       this.checkConnectionStatus();
-      this.showToast(`Masuk sebagai Guest (kuota ${res.guestLimit ?? 5} pertanyaan).`);
+      this.showToast(`Masuk sebagai Guest (sisa kuota ${rem}/${res.guestLimit ?? 5} pertanyaan).`);
     } catch (err) {
       this.showLoginPanel(err.message);
     } finally {

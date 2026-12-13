@@ -1,10 +1,16 @@
 const fs = require('fs');
 const path = require('path');
-const { getAuthConfig, verifyToken, extractBearerToken } = require('./_auth');
+const {
+  GUEST_MAX_REQUESTS,
+  GUEST_WINDOW_MS,
+  getAuthConfig,
+  verifyToken,
+  extractBearerToken,
+  readGuestQuotaCookie,
+  buildGuestQuotaCookie,
+} = require('./_auth');
 
 const FAQ_PATH = path.join(process.cwd(), 'data', 'faq_akademik.json');
-const GUEST_MAX_REQUESTS = 5;
-const GUEST_WINDOW_MS = 24 * 60 * 60 * 1000;
 const guestRateMap = new Map();
 
 function getClientIp(req) {
@@ -15,18 +21,28 @@ function getClientIp(req) {
   return req.socket?.remoteAddress || 'unknown';
 }
 
-function checkAndIncrementGuestQuota(ip) {
+function checkAndIncrementGuestQuota(req, secret) {
   const now = Date.now();
-  const entry = guestRateMap.get(ip);
-  if (!entry || entry.resetAt <= now) {
-    guestRateMap.set(ip, { count: 1, resetAt: now + GUEST_WINDOW_MS });
-    return { allowed: true, remaining: GUEST_MAX_REQUESTS - 1 };
+  const ip = getClientIp(req);
+  const memEntry = guestRateMap.get(ip);
+  const memUsed = memEntry && memEntry.resetAt > now ? memEntry.count : 0;
+  const cookie = readGuestQuotaCookie(req, secret);
+
+  const currentUsed = Math.max(memUsed, cookie.used);
+  const resetAt = Math.max(memEntry?.resetAt || 0, cookie.resetAt) || (now + GUEST_WINDOW_MS);
+
+  if (currentUsed >= GUEST_MAX_REQUESTS) {
+    return { allowed: false, remaining: 0, used: currentUsed, resetAt };
   }
-  if (entry.count >= GUEST_MAX_REQUESTS) {
-    return { allowed: false, remaining: 0 };
-  }
-  entry.count += 1;
-  return { allowed: true, remaining: GUEST_MAX_REQUESTS - entry.count };
+
+  const nextUsed = currentUsed + 1;
+  guestRateMap.set(ip, { count: nextUsed, resetAt });
+  return {
+    allowed: true,
+    used: nextUsed,
+    remaining: Math.max(0, GUEST_MAX_REQUESTS - nextUsed),
+    resetAt,
+  };
 }
 
 const GREETING_WORDS = new Set([
@@ -216,7 +232,8 @@ module.exports = async function handler(req, res) {
 
   let guestMeta = {};
   if (session?.role === 'guest') {
-    const quota = checkAndIncrementGuestQuota(getClientIp(req));
+    const quota = checkAndIncrementGuestQuota(req, auth.secret);
+    res.setHeader('Set-Cookie', buildGuestQuotaCookie(quota.used, quota.resetAt, auth.secret));
     if (!quota.allowed) {
       return res.status(429).json({
         error: `Kuota Mode Guest (${GUEST_MAX_REQUESTS} pertanyaan) sudah habis. Silakan login sebagai Admin/Dosen untuk akses tanpa batas.`,

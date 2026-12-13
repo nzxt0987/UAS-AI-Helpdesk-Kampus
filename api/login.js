@@ -1,11 +1,11 @@
 const {
+  GUEST_MAX_REQUESTS,
   getAuthConfig,
   createToken,
   verifyToken,
   extractBearerToken,
+  readGuestQuotaCookie,
 } = require('./_auth');
-
-const GUEST_LIMIT = 5;
 
 module.exports = async function handler(req, res) {
   res.setHeader('Content-Type', 'application/json; charset=utf-8');
@@ -15,12 +15,15 @@ module.exports = async function handler(req, res) {
   if (req.method === 'GET') {
     const token = extractBearerToken(req);
     const session = auth.configured ? verifyToken(token, auth.secret) : null;
+    const quota = readGuestQuotaCookie(req, auth.secret);
+    const guestRemaining = Math.max(0, GUEST_MAX_REQUESTS - quota.used);
     return res.status(200).json({
       configured: auth.configured,
       authenticated: Boolean(session),
       username: session?.sub || null,
       role: session?.role || null,
-      guestLimit: GUEST_LIMIT,
+      guestLimit: GUEST_MAX_REQUESTS,
+      guestRemaining,
     });
   }
 
@@ -37,13 +40,16 @@ module.exports = async function handler(req, res) {
 
   const body = typeof req.body === 'string' ? JSON.parse(req.body || '{}') : (req.body || {});
   if (body.mode === 'guest' || body.guest === true) {
+    const quota = readGuestQuotaCookie(req, auth.secret);
+    const guestRemaining = Math.max(0, GUEST_MAX_REQUESTS - quota.used);
     const token = createToken('guest', auth.secret, 'guest');
     return res.status(200).json({
       ok: true,
       token,
       username: 'guest',
       role: 'guest',
-      guestLimit: GUEST_LIMIT,
+      guestLimit: GUEST_MAX_REQUESTS,
+      guestRemaining,
     });
   }
 
