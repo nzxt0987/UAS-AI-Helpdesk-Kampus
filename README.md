@@ -10,15 +10,11 @@ Aplikasi ini dibangun dengan arsitektur **Pure Web + Vercel Serverless API** tan
 
 ## Fitur Utama
 
-- **Desain UI Retro Super Mario (`World 1-1` & `World 1-2` Dark Mode):** Terinspirasi dari gaya arcade klasik dengan Top HUD, kartu border tebal (`4px`), *hard offset shadow*, blok bata & blok `?`, pipa hijau, serta lantai bata.
-- **Login Panel Terproteksi (`PLAYER LOGIN`):** Melindungi kuota API AI di `.env` agar tidak diakses sembarang orang. Autentikasi menggunakan token HMAC-SHA256 melalui `/api/login` dilengkapi tombol **Lihat/Sembunyi Password**.
-- **Integrasi AI via Vercel Serverless (`/api/chat`) + `.env`:**
-  - Validasi sapaan, *Scope Guard* (menolak pertanyaan di luar cakupan akademik kampus), dan pencarian *knowledge base* [`data/faq_akademik.json`](data/faq_akademik.json) dijalankan di server sebelum memanggil OpenRouter API.
-  - Dilengkapi *fallback* otomatis ke data *knowledge base* jika API eksternal sedang bermasalah atau mengembalikan output kosong.
-- **Pilihan Topik Cepat Akademik:**
-  - **Aktif:** KRS, KKN, SKKM, Skripsi.
-  - **Coming Soon (`SOON`):** UKT, Cuti Kuliah, Wisuda.
-- **Fitur Chat & Riwayat:** Render Markdown aman (anti-XSS), tombol **Salin** di setiap jawaban AI, **Ekspor** riwayat ke `.md`, dan **Hapus Chat**.
+- **UI Retro Super Mario (`World 1-1` & `World 1-2`):** Tampilan *arcade* responsif dengan Mode Terang & Gelap.
+- **Login & Mode Guest:** Akses Admin tanpa batas (`PLAYER LOGIN`) atau Mode Guest (kuota 5 pertanyaan).
+- **AI + Knowledge Base (`/api/chat`):** Validasi topik (*Scope Guard*), pencarian FAQ lokal, dan OpenRouter API dengan *fallback* otomatis.
+- **Topik Cepat Akademik:** Pintasan **KRS, KKN, SKKM, Skripsi** (serta UKT, Cuti, Wisuda berstatus *Soon*).
+- **Manajemen Chat:** Format Markdown, tombol **Salin**, **Ekspor (`.md`)**, dan **Hapus Chat** via `localStorage`.
 
 ---
 
